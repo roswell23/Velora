@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { UserPlus, X } from "lucide-react";
 import { api } from "../services/apiClient.js";
 
@@ -70,7 +71,7 @@ export default function StaffModal({ open, onClose, onCreated }) {
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="erp-modal-backdrop"
       onMouseDown={(event) => {
@@ -102,13 +103,14 @@ export default function StaffModal({ open, onClose, onCreated }) {
 
           <label>
             <span>Full name</span>
-            <input
+          <input
               name="name"
               type="text"
               value={form.name}
               onChange={handleChange}
               placeholder="e.g. Camille Laurent"
               required
+            autoComplete="off"
               autoFocus
             />
           </label>
@@ -121,6 +123,7 @@ export default function StaffModal({ open, onClose, onCreated }) {
               value={form.email}
               onChange={handleChange}
               placeholder="camille@velora.local"
+              autoComplete="off"
               required
             />
           </label>
@@ -144,6 +147,7 @@ export default function StaffModal({ open, onClose, onCreated }) {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Minimum 8 characters"
+                autoComplete="new-password"
                 minLength={8}
                 required
               />
@@ -161,6 +165,7 @@ export default function StaffModal({ open, onClose, onCreated }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

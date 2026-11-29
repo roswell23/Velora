@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, ShieldCheck, LoaderCircle } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth.jsx";
 
 export default function StaffLoginPage() {
@@ -21,12 +21,8 @@ export default function StaffLoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const user = await login(form.email, form.password);
-      // Redirect to the first department the user has access to
-      if (user.role === "ADMIN" || user.role === "SALES") navigate("/sales");
-      else if (user.role === "INVENTORY") navigate("/inventory");
-      else if (user.role === "FINANCE") navigate("/finance");
-      else navigate("/");
+      await login(form.email, form.password);
+      navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Invalid email or password.");
     } finally {
@@ -40,7 +36,7 @@ export default function StaffLoginPage() {
         <div className="login-inner">
           <a className="login-brand" href="/">
             <span className="brand-symbol">
-              <Sparkles size={17} strokeWidth={1.4} />
+              <img src="/favicon.svg" alt="" />
             </span>
             <span>
               <strong>VÉLORA</strong>
@@ -100,7 +96,10 @@ export default function StaffLoginPage() {
             </label>
             <button type="submit" className="login-submit" disabled={loading}>
               {loading ? (
-                "Signing in…"
+                <>
+                  <LoaderCircle className="login-submit-spinner" size={15} aria-hidden="true" />
+                  Signing in…
+                </>
               ) : (
                 <>
                   Sign in to workspace <ArrowRight size={15} />

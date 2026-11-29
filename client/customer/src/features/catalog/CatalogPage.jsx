@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import StorefrontLayout from "../../components/StorefrontLayout.jsx";
 import ProductCard from "../../components/ProductCard.jsx";
+import LoadingIndicator from "../../components/LoadingIndicator.jsx";
 import { mapProduct } from "../../components/BottleArt.jsx";
 import { useBag } from "../../hooks/useBag.jsx";
 import { api } from "../../services/apiClient.js";
@@ -95,7 +96,10 @@ export default function CatalogPage() {
       .get(`/products?${params.toString()}`)
       .then((response) => {
         if (ignore) return;
-        const mapped = response.data.map((item, idx) => mapProduct(item, idx));
+        const mapped = response.data.map((item, idx) => ({
+          ...mapProduct(item, idx),
+          isBestSeller: sort === "best_selling" && idx < 3 && item.soldQuantity > 0,
+        }));
         setProducts(mapped);
         setMeta(
           response.meta || {
@@ -251,7 +255,8 @@ export default function CatalogPage() {
                 value={sort}
                 onChange={(event) => handleSortChange(event.target.value)}
               >
-                <option value="newest">Newest arrivals</option>
+              <option value="newest">Newest arrivals</option>
+              <option value="best_selling">Best sellers</option>
                 <option value="price_asc">Price: low to high</option>
                 <option value="price_desc">Price: high to low</option>
               </select>
@@ -298,7 +303,7 @@ export default function CatalogPage() {
 
         {loading ? (
           <div className="catalog-status" role="status">
-            Loading the Vélora catalog…
+            <LoadingIndicator>Loading the Vélora catalog…</LoadingIndicator>
           </div>
         ) : error ? (
           <div className="catalog-status catalog-status-error" role="alert">

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  LoaderCircle,
   Pause,
   Play,
   Search,
@@ -70,6 +71,12 @@ function StorefrontPage() {
     });
     if (sort === "price-low") return filtered.sort((a, b) => Number(a.price) - Number(b.price));
     if (sort === "price-high") return filtered.sort((a, b) => Number(b.price) - Number(a.price));
+    if (sort === "best-sellers") {
+      return filtered
+        .filter((item) => item.soldQuantity > 0)
+        .sort((a, b) => b.soldQuantity - a.soldQuantity)
+        .map((item, index) => ({ ...item, isBestSeller: index < 3 && item.soldQuantity > 0 }));
+    }
     return filtered;
   }, [fragrances, family, search, sort]);
 
@@ -241,7 +248,15 @@ function StorefrontPage() {
   }
 
   return (
-    <StorefrontLayout searchValue={search} onSearchChange={setSearch}>
+    <>
+      {catalogLoading && (
+        <div className="opening-loader" role="status" aria-live="polite">
+          <LoaderCircle className="opening-loader-icon" size={28} aria-hidden="true" />
+          <strong>Opening VÉLORA</strong>
+          <span>Waking up the collection…</span>
+        </div>
+      )}
+      <StorefrontLayout searchValue={search} onSearchChange={setSearch}>
       <main id="top">
         <section className="hero-section">
           <div className="hero-copy">
@@ -484,6 +499,14 @@ function StorefrontPage() {
 
           <div className="collection-controls">
             <div className="family-tabs" role="group" aria-label="Filter by fragrance family">
+              <button
+                type="button"
+                className={sort === "best-sellers" ? "family-tab active" : "family-tab"}
+                aria-pressed={sort === "best-sellers"}
+                onClick={() => setSort((current) => current === "best-sellers" ? "curated" : "best-sellers")}
+              >
+                Best sellers
+              </button>
               {families.map((item) => (
                 <button
                   key={item}
@@ -516,6 +539,7 @@ function StorefrontPage() {
                   onChange={(event) => setSort(event.target.value)}
                 >
                   <option value="curated">Curated edit</option>
+                  <option value="best-sellers">Best sellers</option>
                   <option value="price-low">Price: low to high</option>
                   <option value="price-high">Price: high to low</option>
                 </select>
@@ -643,7 +667,8 @@ function StorefrontPage() {
           </div>
         </section>
       </main>
-    </StorefrontLayout>
+      </StorefrontLayout>
+    </>
   );
 }
 

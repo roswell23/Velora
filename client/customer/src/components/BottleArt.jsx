@@ -13,6 +13,7 @@ export function mapProduct(product, index = 0) {
     size: `${product.size || "100ml"} · Eau de parfum`,
     price: product.unitPrice,
     stock: product.stock,
+    soldQuantity: product.soldQuantity || 0,
     reorderLevel: product.reorderLevel,
     imageUrl: product.imageUrl,
     label: ["SIGNATURE", "ATELIER EDIT", "NEW ARRIVAL"][index] || "",

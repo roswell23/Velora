@@ -75,9 +75,12 @@ a {
   height: 32px;
   display: grid;
   place-items: center;
-  border: 1px solid #8d7950;
-  border-radius: 50%;
-  color: #d6c79f;
+  flex: 0 0 32px;
+}
+.brand-symbol img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .admin-brand > span:last-child {
   display: flex;
@@ -1198,6 +1201,72 @@ td.table-primary {
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
+.product-actions-menu {
+  position: relative;
+  display: inline-block;
+}
+.product-actions-menu > summary {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d9d6cc;
+  border-radius: 6px;
+  background: #fff;
+  color: #45483e;
+  list-style: none;
+  cursor: pointer;
+}
+.product-actions-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.product-actions-menu > summary:hover,
+.product-actions-menu[open] > summary {
+  border-color: #a99a75;
+  background: #f7f5ef;
+}
+.product-actions-popover {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 20;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid #e1ded5;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(30, 32, 27, 0.13);
+}
+.product-actions-popover button {
+  width: 100%;
+  min-height: 35px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #34362f;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.product-actions-popover button:hover:not(:disabled) {
+  background: #f5f2e9;
+}
+.product-actions-popover button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.product-delete-action {
+  color: #8c3933;
+}
+.product-actions-popover button.product-delete-action:hover:not(:disabled) {
+  background: #fbefed;
+}
 .table-action-group {
   display: flex;
   align-items: center;
@@ -1365,7 +1434,8 @@ td.table-primary {
   font-weight: 500;
 }
 .erp-modal-form input,
-.erp-modal-form select {
+.erp-modal-form select,
+.erp-modal-form textarea {
   min-height: 40px;
   padding: 0 11px;
   border: 1px solid #d4d1c7;
@@ -1373,6 +1443,85 @@ td.table-primary {
   background: #fbfaf7;
   color: #242620;
   font-size: 13px;
+}
+.erp-modal-form textarea {
+  min-height: 88px;
+  padding: 10px 11px;
+  resize: vertical;
+  font: inherit;
+  font-size: 13px;
+}
+.create-product-form {
+  gap: 12px;
+}
+.product-active-field > span:first-child {
+  color: #45483e;
+  font-size: 12px;
+  font-weight: 500;
+}
+.product-active-control {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #45483e;
+  font-size: 12px;
+  font-weight: 400;
+}
+.product-active-control input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: #86764f;
+}
+.product-modal-actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.create-product-image-preview {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed #d4d1c7;
+  border-radius: 6px;
+  background: #f7f5ef;
+  color: #77786f;
+}
+.create-product-image-preview > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.create-product-image-preview img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
+.stock-image-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.stock-image-choice {
+  height: 68px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d4d1c7;
+  border-radius: 5px;
+  background: #f7f5ef;
+  cursor: pointer;
+}
+.stock-image-choice.is-selected {
+  border: 2px solid #86764f;
+  box-shadow: 0 0 0 2px #e6dfcc;
+}
+.stock-image-choice img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .stockin-cost-note {
   color: #77786f;
@@ -1508,7 +1657,7 @@ td.table-primary {
   color: #242620;
 }
 .login-brand .brand-symbol {
-  border-color: #aeb8a5;
+  flex: 0 0 32px;
 }
 .login-brand strong {
   font: 500 20px var(--admin-serif);
@@ -1611,6 +1760,9 @@ td.table-primary {
   font-size: 13px;
   font-weight: 500;
   transition: background 0.2s;
+}
+.login-submit-spinner {
+  animation: auth-spin 0.8s linear infinite;
 }
 .login-submit:hover {
   background: #526852;

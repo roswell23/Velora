@@ -8,18 +8,22 @@ import {
   Check,
   Clock3,
   Download,
+  MoreHorizontal,
   Package,
   PackagePlus,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
   ShoppingBag,
   Sparkles,
+  Trash2,
   UserPlus,
   UsersRound,
   Wallet,
 } from "lucide-react";
 import CustomerModal from "../../components/CustomerModal.jsx";
+import CreateProductModal from "../../components/CreateProductModal.jsx";
 import ProductDetailsModal from "../../components/ProductDetailsModal.jsx";
 import RecordPaymentModal from "../../components/RecordPaymentModal.jsx";
 import StaffModal from "../../components/StaffModal.jsx";
@@ -95,7 +99,7 @@ function StatusPill({ status }) {
   const className =
     lower.includes("low") || lower.includes("pending") || lower.includes("unpaid")
       ? "status-pill status-warn"
-      : lower.includes("out") || lower.includes("deactivated") || lower.includes("cancel")
+      : lower.includes("out") || lower.includes("inactive") || lower.includes("deactivated") || lower.includes("cancel")
         ? "status-pill status-danger"
         : lower.includes("healthy") ||
             lower.includes("fulfilled") ||
@@ -145,6 +149,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
   const navigate = useNavigate();
   const page = DEPT_CONFIG[department] || DEPT_CONFIG.sales;
   const PageIcon = page.icon;
+  const canManageProducts = user?.role === "ADMIN" || user?.role === "INVENTORY";
 
   const [notice, setNotice] = useState("");
   const [errorBanner, setErrorBanner] = useState("");
@@ -158,6 +163,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
   const [financeSummary, setFinanceSummary] = useState(null);
   const [paymentOrder, setPaymentOrder] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProductMode, setSelectedProductMode] = useState("view");
 
   const [loadingData, setLoadingData] = useState(false);
   const [busyId, setBusyId] = useState(null);
@@ -166,6 +172,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [walkInModalOpen, setWalkInModalOpen] = useState(false);
   const [stockInModalOpen, setStockInModalOpen] = useState(false);
+  const [createProductModalOpen, setCreateProductModalOpen] = useState(false);
   const [stockInProductId, setStockInProductId] = useState(null);
 
   const [adminTab, setAdminTab] = useState("staff");
@@ -179,7 +186,9 @@ export default function DepartmentDashboard({ department = "sales" }) {
     setErrorBanner("");
     try {
       const promises = {
-        products: api.get("/products?limit=100"),
+        products: api.get(
+          department === "inventory" ? "/products/manage?limit=100" : "/products?limit=100"
+        ),
       };
       if (department === "admin" && user?.role === "ADMIN") {
         promises.users = api.get("/users?limit=100");
@@ -221,15 +230,27 @@ export default function DepartmentDashboard({ department = "sales" }) {
     setTableFilter("all");
     setTableSearch("");
     setShowPreviewBanner(true);
+    setStaffModalOpen(false);
+    setCustomerModalOpen(false);
+    setWalkInModalOpen(false);
+    setStockInModalOpen(false);
+    setCreateProductModalOpen(false);
+    setPaymentOrder(null);
+    setSelectedProduct(null);
+    setSelectedProductMode("view");
     loadLiveData();
   }, [department, loadLiveData]);
 
   const lowStockCount = useMemo(
-    () => products.filter((item) => item.stock <= item.reorderLevel).length,
+    () => products.filter((item) => item.isActive !== false && item.stock <= item.reorderLevel).length,
     [products]
   );
   const outOfStockCount = useMemo(
-    () => products.filter((item) => item.stock === 0).length,
+    () => products.filter((item) => item.isActive !== false && item.stock === 0).length,
+    [products]
+  );
+  const activeProductCount = useMemo(
+    () => products.filter((item) => item.isActive !== false).length,
     [products]
   );
   const totalUnits = useMemo(
@@ -259,7 +280,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
         },
         {
           label: "Products",
-          value: loadingData && products.length === 0 ? "…" : String(products.length),
+          value: loadingData && products.length === 0 ? "…" : String(activeProductCount),
           change: "In the shared catalog",
           icon: Package,
         },
@@ -282,7 +303,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
       return [
         {
           label: "Active products",
-          value: loadingData && products.length === 0 ? "…" : String(products.length),
+          value: loadingData && products.length === 0 ? "…" : String(activeProductCount),
           change: "Shared with storefront",
           icon: Package,
         },
@@ -344,6 +365,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
     ];
   }, [
     activeStaffCount,
+    activeProductCount,
     customers.length,
     department,
     fulfilledUnpaidOrders.length,
@@ -375,7 +397,9 @@ export default function DepartmentDashboard({ department = "sales" }) {
     const term = tableSearch.trim().toLowerCase();
     return products.filter((item) => {
       const matchesFilter =
-        tableFilter === "all" || (tableFilter === "low" && item.stock <= item.reorderLevel);
+        tableFilter === "all" ||
+        (tableFilter === "low" && item.isActive !== false && item.stock <= item.reorderLevel) ||
+        (tableFilter === "inactive" && item.isActive === false);
       const matchesSearch =
         !term ||
         `${item.name} ${item.sku} ${item.category?.name || ""}`.toLowerCase().includes(term);
@@ -451,6 +475,27 @@ export default function DepartmentDashboard({ department = "sales" }) {
   function openRestockModal(productId = null) {
     setStockInProductId(productId);
     setStockInModalOpen(true);
+  }
+
+  async function handleDeleteProduct(product) {
+    if (
+      !window.confirm(
+        `Permanently delete ${product.name} from the database? This cannot be undone. Products with order or stock history cannot be deleted.`
+      )
+    ) {
+      return;
+    }
+    setBusyId(`product-${product.id}`);
+    setErrorBanner("");
+    try {
+      const response = await api.del(`/products/${product.id}`);
+      setProducts((current) => current.filter((item) => item.id !== product.id));
+      setNotice(`${response.data.name} was permanently deleted.`);
+    } catch (err) {
+      setErrorBanner(err.message || `Could not delete ${product.name}.`);
+    } finally {
+      setBusyId(null);
+    }
   }
 
   function handleExportCsv() {
@@ -573,14 +618,24 @@ export default function DepartmentDashboard({ department = "sales" }) {
           )}
 
           {department === "inventory" && (
-            <button
-              className="primary-button"
-              type="button"
-              onClick={() => openRestockModal(null)}
-            >
-              <PackagePlus size={15} aria-hidden="true" />
-              <span>Add stock</span>
-            </button>
+            <>
+              <button
+                className="outline-button"
+                type="button"
+                onClick={() => setCreateProductModalOpen(true)}
+              >
+                <Plus size={15} aria-hidden="true" />
+                <span>New product</span>
+              </button>
+              <button
+                className="primary-button"
+                type="button"
+                onClick={() => openRestockModal(null)}
+              >
+                <PackagePlus size={15} aria-hidden="true" />
+                <span>Add stock</span>
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -798,6 +853,15 @@ export default function DepartmentDashboard({ department = "sales" }) {
                 >
                   Low stock ({lowStockCount})
                 </button>
+                {department === "inventory" && (
+                  <button
+                    type="button"
+                    className={`work-tab ${tableFilter === "inactive" ? "is-active" : ""}`}
+                    onClick={() => setTableFilter("inactive")}
+                  >
+                    Inactive ({products.filter((product) => product.isActive === false).length})
+                  </button>
+                )}
               </div>
             )}
 
@@ -1147,31 +1211,26 @@ export default function DepartmentDashboard({ department = "sales" }) {
                     <th>REORDER AT</th>
                     <th>PRICE</th>
                     <th>STATUS</th>
-                    {department === "inventory" && <th>ACTION</th>}
+                    <th>ACTIONS</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredProducts.map((item) => {
                     const statusText =
-                      item.stock === 0
-                        ? "Out of stock"
-                        : item.stock <= item.reorderLevel
-                          ? "Low stock"
-                          : "Healthy";
+                      item.isActive === false
+                        ? "Inactive"
+                        : item.stock === 0
+                          ? "Out of stock"
+                          : item.stock <= item.reorderLevel
+                            ? "Low stock"
+                            : "Healthy";
                     return (
                       <tr key={item.id}>
                         <td className="table-primary">
-                          <button
-                            type="button"
-                            className="product-name-button"
-                            onClick={() => setSelectedProduct(item)}
-                            aria-label={`View and edit ${item.name}`}
-                          >
-                            <span className="table-mark">
-                              <Package size={14} />
-                            </span>
+                          <span className="product-name-button">
+                            <span className="table-mark"><Package size={14} /></span>
                             {item.name}
-                          </button>
+                          </span>
                         </td>
                         <td>{item.sku}</td>
                         <td>{item.category?.name || "—"}</td>
@@ -1181,18 +1240,62 @@ export default function DepartmentDashboard({ department = "sales" }) {
                         <td>
                           <StatusPill status={statusText} />
                         </td>
-                        {department === "inventory" && (
-                          <td>
-                            <button
-                              type="button"
-                              className="table-action-button"
-                              onClick={() => openRestockModal(item.id)}
-                            >
-                              <Plus size={13} aria-hidden="true" />
-                              <span>Restock</span>
-                            </button>
-                          </td>
-                        )}
+                        <td>
+                          <details className="product-actions-menu">
+                            <summary aria-label={`Actions for ${item.name}`} title="More actions">
+                              <MoreHorizontal size={18} aria-hidden="true" />
+                            </summary>
+                            <div className="product-actions-popover">
+                              <button type="button" onClick={(event) => {
+                                event.currentTarget.closest("details").open = false;
+                                setSelectedProductMode("view");
+                                setSelectedProduct(item);
+                              }}>
+                                <Search size={14} aria-hidden="true" /> View details
+                              </button>
+                              {canManageProducts && (
+                                <>
+                                  <button type="button" onClick={(event) => {
+                                    event.currentTarget.closest("details").open = false;
+                                    setSelectedProductMode("edit");
+                                    setSelectedProduct(item);
+                                  }}>
+                                    <Pencil size={14} aria-hidden="true" /> Edit product
+                                  </button>
+                                  {item.isActive !== false ? (
+                                    <button
+                                      type="button"
+                                      className="product-delete-action"
+                                      disabled={busyId === `product-${item.id}`}
+                                      onClick={(event) => {
+                                        event.currentTarget.closest("details").open = false;
+                                        handleDeleteProduct(item);
+                                      }}
+                                    >
+                                      <Trash2 size={14} aria-hidden="true" /> Delete product
+                                    </button>
+                                  ) : (
+                                    <button type="button" onClick={(event) => {
+                                      event.currentTarget.closest("details").open = false;
+                                      setSelectedProductMode("edit");
+                                      setSelectedProduct(item);
+                                    }}>
+                                      <Plus size={14} aria-hidden="true" /> Restore product
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                              {department === "inventory" && item.isActive !== false && (
+                                <button type="button" onClick={(event) => {
+                                  event.currentTarget.closest("details").open = false;
+                                  openRestockModal(item.id);
+                                }}>
+                                  <PackagePlus size={14} aria-hidden="true" /> Restock
+                                </button>
+                              )}
+                            </div>
+                          </details>
+                        </td>
                       </tr>
                     );
                   })}
@@ -1294,7 +1397,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
       </div>
 
       <StaffModal
-        open={staffModalOpen}
+        open={department === "admin" && staffModalOpen}
         onClose={() => setStaffModalOpen(false)}
         onCreated={(createdUser) => {
           setStaffList((current) => [createdUser, ...current]);
@@ -1312,7 +1415,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
       />
 
       <WalkInOrderModal
-        open={walkInModalOpen}
+        open={department === "sales" && walkInModalOpen}
         onClose={() => setWalkInModalOpen(false)}
         customers={customers}
         products={products}
@@ -1323,7 +1426,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
       />
 
       <StockInModal
-        open={stockInModalOpen}
+        open={department === "inventory" && stockInModalOpen}
         onClose={() => setStockInModalOpen(false)}
         products={products}
         initialProductId={stockInProductId}
@@ -1336,16 +1439,31 @@ export default function DepartmentDashboard({ department = "sales" }) {
         }}
       />
 
+      <CreateProductModal
+        open={department === "inventory" && createProductModalOpen}
+        onClose={() => setCreateProductModalOpen(false)}
+        onCreated={(createdProduct) => {
+          setProducts((current) => [createdProduct, ...current]);
+          setTableFilter("all");
+          setTableSearch("");
+          setNotice(`Added ${createdProduct.name} (${createdProduct.sku}) to the shared catalog. It is now available on the customer storefront.`);
+          loadLiveData();
+        }}
+      />
+
       <ProductDetailsModal
         product={selectedProduct}
-        canEdit={user?.role === "ADMIN" || user?.role === "INVENTORY"}
-        onClose={() => setSelectedProduct(null)}
+        canEdit={canManageProducts && selectedProductMode === "edit"}
+        onClose={() => {
+          setSelectedProduct(null);
+          setSelectedProductMode("view");
+        }}
         onUpdated={(updatedProduct) => {
           setProducts((current) =>
             current.map((product) => (product.id === updatedProduct.id ? updatedProduct : product))
           );
           setSelectedProduct(updatedProduct);
-          setNotice(`Updated selling price for ${updatedProduct.name}.`);
+          setNotice(`Updated product ${updatedProduct.name}.`);
         }}
       />
 

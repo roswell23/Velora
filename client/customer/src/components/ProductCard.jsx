@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Heart, Plus } from "lucide-react";
 import BottleArt, { getStockStatus } from "./BottleArt.jsx";
@@ -5,6 +6,7 @@ import { useBag } from "../hooks/useBag.jsx";
 import { formatPrice } from "../utils/formatMoney.js";
 
 export default function ProductCard({ product, index = null, showBadge = true }) {
+  const [imageFailed, setImageFailed] = useState(false);
   const { bag, saved, addToBag, setBagOpen, toggleSaved } = useBag();
   const isSaved = saved.includes(product.id);
   const bagQuantity = bag.find((item) => item.id === product.id)?.quantity || 0;
@@ -19,9 +21,23 @@ export default function ProductCard({ product, index = null, showBadge = true })
           className="product-image-link"
           aria-label={`View details for ${product.name}`}
         >
-          <BottleArt name={product.name} tone={product.tone} />
+          {product.imageUrl && !imageFailed ? (
+            <img
+              className="catalog-product-photo"
+              src={product.imageUrl}
+              alt={`${product.name} perfume`}
+              loading="lazy"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <BottleArt name={product.name} tone={product.tone} />
+          )}
         </Link>
-        {showBadge && product.label && <span className="product-label">{product.label}</span>}
+        {product.isBestSeller ? (
+          <span className="product-label">BEST SELLER</span>
+        ) : (
+          showBadge && product.label && <span className="product-label">{product.label}</span>
+        )}
         <button
           type="button"
           className={`save-button ${isSaved ? "saved" : ""}`}

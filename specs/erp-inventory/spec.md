@@ -1,6 +1,6 @@
 # Spec: ERP Inventory & Warehouse
 
-Owner: Member 4 Status: Approved Version: 1.1
+Owner: Member 4 Status: Approved Version: 1.2
 
 ## 1. Purpose
 
@@ -19,7 +19,7 @@ Manage product items and olfactory categories, handle supplier restocking (stock
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
 | INV-01 | Inventory dashboard displays total active products, low-stock alerts count, and unfulfilled pending orders count.                                                                                      | Must     |
 | INV-02 | Category CRUD: create, list, and edit fragrance categories with unique name validation.                                                                                                                | Must     |
-| INV-03 | Product CRUD: create, list, edit, and toggle active state for perfume items with unique SKU validation.                                                                                                | Must     |
+| INV-03 | Product CRUD: create, list, edit, and toggle active state for perfume items; generate a unique category-prefixed SKU when creating a product.                                                               | Must     |
 | INV-04 | Stock-in transaction: accepts product ID, quantity, unit cost, and supplier name; increments `Product.stock` and creates `StockMovement(type = 'STOCK_IN')`.                                           | Must     |
 | INV-05 | Stock adjustment transaction: accepts product ID, signed quantity delta, and mandatory reason; updates stock and creates `StockMovement(type = 'ADJUSTMENT')`.                                         | Must     |
 | INV-06 | Low-stock list displays all products where `stock <= reorderLevel`.                                                                                                                                    | Must     |
@@ -43,7 +43,9 @@ Manage product items and olfactory categories, handle supplier restocking (stock
 - `POST /api/categories` — `INVENTORY`, `ADMIN`; create category.
 - `PUT /api/categories/:id` — `INVENTORY`, `ADMIN`; update category.
 - `POST /api/products` — `INVENTORY`, `ADMIN`; create product with SKU and pricing.
+- `GET /api/products/manage` — `INVENTORY`, `ADMIN`; list active and inactive products for maintenance.
 - `PUT /api/products/:id` — `INVENTORY`, `ADMIN`; update product details.
+- `DELETE /api/products/:id` — `INVENTORY`, `ADMIN`; permanently delete products without order or stock history; reject linked products with `409`.
 - `POST /api/inventory/stock-in` — `INVENTORY`, `ADMIN`; restock product.
 - `POST /api/inventory/adjust` — `INVENTORY`, `ADMIN`; manual stock adjustment.
 - `GET /api/inventory/low-stock` — `INVENTORY`, `ADMIN`; retrieve products at or below reorder level.
@@ -59,7 +61,7 @@ Manage product items and olfactory categories, handle supplier restocking (stock
 - **Product & Category Management (`/admin/inventory/products`):**
   - Data table of products: SKU, Name, Category, Size, Price, Current Stock, Status (`Active` / `Inactive`).
   - Search by name/SKU, category filter dropdown.
-  - "New Product" modal with image preview, price, and initial stock.
+  - "New Product" modal with image preview, automatically generated category-prefixed SKU, price, and initial stock.
   - "Edit Product" modal with active/inactive toggle.
 - **Low-Stock & Reorder Page (`/admin/inventory/low-stock`):**
   - Table of products where `stock <= reorderLevel`.

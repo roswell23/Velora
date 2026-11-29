@@ -1,6 +1,6 @@
 # Spec: E-Commerce A — Catalog & Cart
 
-Owner: Member 1 Status: Approved Version: 1.0
+Owner: Member 1 Status: Approved Version: 1.1
 
 ## 1. Purpose
 
@@ -26,6 +26,7 @@ Deliver a responsive, luxury storefront experience for retail perfume customers:
 | ECA-08 | Add to Cart is disabled when product stock equals 0.                                                                                                    | Must     |
 | ECA-09 | Shopping cart persisted in browser `localStorage`: add item, remove item, modify quantity, compute line subtotals and overall cart total.               | Must     |
 | ECA-10 | Cart quantity selector prevents incrementing beyond available product stock.                                                                            | Must     |
+| ECA-11 | Home page shows the four leading products by fulfilled sales; the Best Sellers sort ranks by sales and labels its top three sold products.                    | Must     |
 
 ## 4. Data Used
 
@@ -33,7 +34,7 @@ Deliver a responsive, luxury storefront experience for retail perfume customers:
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------- |
 | `Product`  | `id`, `categoryId`, `sku`, `name`, `brand`, `description`, `imageUrl`, `size`, `unitPrice`, `stock`, `reorderLevel`, `isActive` | None           | Read-only from public API; only active products displayed |
 | `Category` | `id`, `name`, `description`                                                                                                     | None           | Read-only category definitions                            |
-| `OrderItem` / `Order` | `productId`, `quantity`, `status` | None | Best sellers rank active products by units in `FULFILLED` orders. |
+| `Order` / `OrderItem` | Fulfilled order status and product quantities | None | Used to rank best sellers; pending and cancelled orders are excluded |
 
 ## 5. API Endpoints
 
@@ -52,7 +53,7 @@ Deliver a responsive, luxury storefront experience for retail perfume customers:
   - Search bar with debounce.
   - Category filter pills / sidebar.
   - Price range slider / min-max inputs.
-  - Sort dropdown (`Newest`, `Price: Low to High`, `Price: High to Low`).
+  - Sort dropdown (`Newest`, `Best Sellers`, `Price: Low to High`, `Price: High to Low`). Best Sellers ranks by quantity from fulfilled orders and marks the top three products.
   - Responsive product cards showing image, brand, name, volume, price, stock badge.
   - Empty state when search yields no products.
 - **Product Detail Page (`/product/:id`):**
@@ -84,6 +85,8 @@ Deliver a responsive, luxury storefront experience for retail perfume customers:
   - Given a perfume with `stock = 0`, When viewing product details, Then Add to Cart button is disabled and shows "Out of Stock" [ECA-07, ECA-08].
 - **Scenario:** Cart Storage Persistence
   - Given items added to cart, When customer refreshes the browser, Then cart items, quantities, and totals remain intact from `localStorage` [ECA-09].
+- **Scenario:** Best Seller Ranking
+  - Given products with fulfilled-order quantities of 8, 3, and 0, When the customer selects Best Sellers, Then products appear in that order, only the top three with at least one fulfilled sale receive the Best Seller label, and pending or cancelled orders do not affect ranking [ECA-11].
 
 ## 9. Test Cases
 

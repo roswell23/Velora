@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   LogOut,
   Settings2,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth.jsx";
@@ -92,7 +91,7 @@ export default function Sidebar({ isOpen = false, onNavigate = () => {} }) {
           }}
         >
           <span className="brand-symbol">
-            <Sparkles size={17} strokeWidth={1.4} />
+            <img src="/favicon.svg" alt="" />
           </span>
           <span>
             <strong>VÉLORA</strong>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import LoadingIndicator from "../../components/LoadingIndicator.jsx";
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth.jsx";
 import { useBag } from "../../hooks/useBag.jsx";
@@ -60,7 +61,7 @@ export default function CheckoutPage() {
   }, [authLoading, user]);
 
   if (authLoading) {
-    return <main className="checkout-loading" role="status">Checking your account…</main>;
+    return <main className="checkout-loading" role="status"><LoadingIndicator>Checking your account…</LoadingIndicator></main>;
   }
   if (!user) {
     return <Navigate to="/login" replace state={{ from: "/checkout" }} />;
@@ -214,8 +215,7 @@ export default function CheckoutPage() {
               className="button button-dark checkout-submit"
               disabled={profileLoading || submitting}
             >
-              {profileLoading ? "Loading your details…" : submitting ? "Placing your order…" : "Place order"}
-              {!profileLoading && !submitting && <ArrowRight size={15} />}
+              {profileLoading ? <LoadingIndicator>Loading your details…</LoadingIndicator> : submitting ? <LoadingIndicator>Placing your order…</LoadingIndicator> : <>Place order <ArrowRight size={15} /></>}
             </button>
             <p className="checkout-note">Your total is verified against current product prices and stock before the order is placed.</p>
           </form>

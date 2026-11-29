@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { api } from "../services/apiClient.js";
 
@@ -103,7 +104,7 @@ export default function WalkInOrderModal({ open, onClose, customers, products, o
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="erp-modal-backdrop"
       onMouseDown={(event) => {
@@ -248,6 +249,7 @@ export default function WalkInOrderModal({ open, onClose, customers, products, o
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

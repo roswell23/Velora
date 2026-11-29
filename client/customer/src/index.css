@@ -67,6 +67,49 @@ select:focus-visible {
 .storefront {
   overflow: hidden;
 }
+.opening-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(247, 246, 242, 0.97);
+  color: #292c27;
+}
+.opening-loader-icon {
+  margin-bottom: 5px;
+  color: #9b8556;
+  animation: opening-spin 1s linear infinite;
+}
+.opening-loader strong {
+  font: 500 18px var(--serif);
+  letter-spacing: 0.12em;
+}
+.opening-loader span {
+  color: #777970;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.loading-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.loading-indicator > svg {
+  flex: 0 0 auto;
+  color: #9b8556;
+  animation: opening-spin 1s linear infinite;
+}
+.checkout-submit .loading-indicator > svg {
+  color: currentColor;
+}
+@keyframes opening-spin {
+  to { transform: rotate(360deg); }
+}
 .announcement-bar {
   min-height: 31px;
   display: flex;
@@ -571,7 +614,9 @@ select:focus-visible {
   font-size: 11px;
   text-align: right;
 }
-
+.best-sellers-grid .product-card {
+  flex: initial;
+}
 .collection-section {
   padding: 98px 8.2% 82px;
   background: var(--paper);
@@ -757,6 +802,13 @@ select:focus-visible {
   position: relative;
   overflow: hidden;
   background: #e8e5dd;
+}
+.catalog-product-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .product-image.rose {
   background: #e6dcd7;
@@ -1589,6 +1641,9 @@ select:focus-visible {
 }
 
 @media (max-width: 900px) {
+  .best-sellers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .store-header {
     padding: 0 4%;
     grid-template-columns: minmax(100px, 0.8fr) minmax(175px, 1.3fr) minmax(200px, 1.4fr);
@@ -1834,6 +1889,15 @@ select:focus-visible {
   .trust-strip i {
     flex: 0 0 3px;
   }
+  .best-sellers-section {
+    padding: 50px 6% 16px;
+  }
+  .best-sellers-heading {
+    display: block;
+  }
+  .best-sellers-heading .section-aside {
+    margin-top: 12px;
+  }
   .collection-section {
     padding: 65px 6% 58px;
   }
@@ -2016,6 +2080,10 @@ select:focus-visible {
 
 /* Use the compact, tap friendly storefront header across phone widths. */
 @media (max-width: 760px) {
+  .best-sellers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
   .store-header {
     height: 64px;
     padding: 0 4%;
@@ -3169,6 +3237,11 @@ select:focus-visible {
   width: 100%;
   overflow: hidden;
   background: #e8e5dd;
+}
+.product-detail-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .product-detail-media.rose {
   background: #e6dcd7;

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Heart, Minus, Plus, ShoppingBag } from "l
 import StorefrontLayout from "../../components/StorefrontLayout.jsx";
 import BottleArt, { getStockStatus, mapProduct } from "../../components/BottleArt.jsx";
 import ProductCard from "../../components/ProductCard.jsx";
+import LoadingIndicator from "../../components/LoadingIndicator.jsx";
 import { useBag } from "../../hooks/useBag.jsx";
 import { api } from "../../services/apiClient.js";
 import { formatPrice } from "../../utils/formatMoney.js";
@@ -18,10 +19,12 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
     setQuantity(1);
+    setImageFailed(false);
   }, [id]);
 
   useEffect(() => {
@@ -116,7 +119,7 @@ export default function ProductDetailPage() {
 
         {loading ? (
           <div className="catalog-status" role="status">
-            Preparing fragrance details…
+            <LoadingIndicator>Preparing fragrance details…</LoadingIndicator>
           </div>
         ) : error || !product ? (
           <section className="catalog-status catalog-status-error" role="alert">
@@ -130,7 +133,16 @@ export default function ProductDetailPage() {
           <>
             <section className="product-detail-grid" aria-labelledby="product-detail-title">
               <div className={`product-detail-media ${product.tone}`}>
-                <BottleArt name={product.name} tone={product.tone} large />
+                {product.imageUrl && !imageFailed ? (
+                  <img
+                    className="product-detail-photo"
+                    src={product.imageUrl}
+                    alt={`${product.name} perfume`}
+                    onError={() => setImageFailed(true)}
+                  />
+                ) : (
+                  <BottleArt name={product.name} tone={product.tone} large />
+                )}
                 <span className="product-label">{product.family.toUpperCase()}</span>
                 <button
                   type="button"

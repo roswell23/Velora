@@ -64,7 +64,7 @@ Search and filter products catalog.
   - `categoryId` (int): filter by category ID
   - `minPrice` (number): minimum price filter
   - `maxPrice` (number): maximum price filter
-  - `sort` (string): `price_asc`, `price_desc`, `newest` (default)
+  - `sort` (string): `price_asc`, `price_desc`, `newest` (default), `best_selling` (fulfilled order quantity)
   - `page` (int, default 1), `limit` (int, default 12)
 
 ### Response `200 OK`
@@ -84,6 +84,7 @@ Search and filter products catalog.
       "unitPrice": "185.00",
       "stock": 14,
       "reorderLevel": 5,
+      "soldQuantity": 8,
       "stockStatus": "IN_STOCK",
       "category": { "id": 1, "name": "Woody" }
     }
@@ -133,6 +134,19 @@ Fetch single product details.
 
 ---
 
+## 5. `GET /api/products/manage`
+
+List products for inventory management, including inactive products. Supports the same search, category, activity, sort, and pagination filters as `GET /api/products`.
+
+- **Role:** `INVENTORY`, `ADMIN`
+- **Query:** `isActive=true|false` may filter activity state; omit it to list both active and inactive products.
+
+### Response `200 OK`
+
+Uses the same product array and pagination envelope as `GET /api/products`.
+
+---
+
 ## 6. `POST /api/products`
 
 Create a new product.
@@ -144,13 +158,12 @@ Create a new product.
 ```json
 {
   "categoryId": 1,
-  "sku": "VEL-WOOD-002",
   "name": "Oud Mystère",
   "brand": "VÉLORA Atelier",
   "description": "Smoky Cambodian oud with Bulgarian damask rose.",
   "imageUrl": "https://images.unsplash.com/photo-1547887537-6158d64c35b3",
   "size": "50ml",
-  "unitPrice": "240.00",
+  "unitPrice": 240.00,
   "stock": 10,
   "reorderLevel": 4
 }
@@ -158,13 +171,18 @@ Create a new product.
 
 ### Response `201 Created`
 
-Returns created product with `201 Created`.
+Returns the created active product with `201 Created`. If `sku` is omitted, the API generates a unique category-prefixed SKU such as `VEL-ORIE-005`. `imageUrl` must be a public HTTPS or HTTP image URL (up to 500 characters); the customer catalog uses it for product cards and details. Product images are linked by URL; file upload storage is not configured.
+
+- Required: `categoryId`, `name`, `brand`, `description`, `imageUrl`, `size`, and `unitPrice`.
+- Optional: `sku` (generated automatically when omitted).
+- Optional: `stock` (defaults to `0`) and `reorderLevel` (defaults to `5`).
+- Duplicate SKU returns `409 Conflict`.
 
 ---
 
 ## 7. `PUT /api/products/:id`
 
-Update product details. The inventory product details modal uses this endpoint to update the selling price.
+Update product details, including the image URL, category, description, size, reorder level, selling price, and active state. Stock is managed through inventory stock-in/adjustment endpoints so each stock change is audited.
 
 - **Role:** `INVENTORY`, `ADMIN`
 - **Request:** Any supported fields from the product update schema; all fields are optional.
@@ -180,3 +198,15 @@ Update product details. The inventory product details modal uses this endpoint t
 ### Response `200 OK`
 
 Returns the updated product, including its current category and selling price. Existing order item prices and stock movement unit costs are unchanged.
+
+---
+
+## 8. `DELETE /api/products/:id`
+
+Permanently delete a product from the database. Products referenced by order items or stock movements cannot be deleted; the endpoint returns `409 Conflict` so historical records remain valid. Use `PUT /api/products/:id` with `{ "isActive": false }` to hide a product while retaining its history.
+
+- **Role:** `INVENTORY`, `ADMIN`
+
+### Response `200 OK`
+
+Returns the deleted product record.
