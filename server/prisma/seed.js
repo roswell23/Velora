@@ -229,7 +229,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Creamy Australian sandalwood entwined with dark cardamom, smoky leather, and a whisper of orris. A warm, meditative signature.",
-      imageUrl: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800",
+      imageUrl: null,
+      imageAlt: "Santal Royale perfume bottle",
       size: "100ml",
       unitPrice: "185.00",
       stock: 10,
@@ -242,7 +243,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Smoky Cambodian oud resinous heart with Bulgarian damask rose and black saffron. The essence of Eastern luxury.",
-      imageUrl: "https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800",
+      imageUrl: null,
+      imageAlt: "Oud Mystère perfume bottle",
       size: "50ml",
       unitPrice: "240.00",
       stock: 7,
@@ -255,7 +257,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Haitian vetiver root smoked over birch tar, grounded by Haitian ylang-ylang and a touch of marine salt.",
-      imageUrl: "https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800",
+      imageUrl: null,
+      imageAlt: "Vétiver Noir perfume bottle",
       size: "100ml",
       unitPrice: "165.00",
       stock: 3, // Low stock (reorderLevel = 5)
@@ -268,7 +271,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Atlas cedar from Morocco paired with bergamot, cool ginger, and warm amber base. Effortlessly refined.",
-      imageUrl: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800",
+      imageUrl: null,
+      imageAlt: "Cèdre Élite perfume bottle",
       size: "75ml",
       unitPrice: "155.00",
       stock: 15,
@@ -282,7 +286,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Five hundred hand-picked Bulgarian roses distilled into a timeless floral with lychee, peony, and white musk.",
-      imageUrl: "https://images.unsplash.com/photo-1541643600914-78b084683702?w=800",
+      imageUrl: null,
+      imageAlt: "Rose Impériale perfume bottle",
       size: "100ml",
       unitPrice: "195.00",
       stock: 12,
@@ -295,7 +300,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Gossamer silk jasmine from Grasse layered over tuberose, lilac, and powdery sandalwood.",
-      imageUrl: "https://images.unsplash.com/photo-1541643600914-78b084683702?w=800",
+      imageUrl: null,
+      imageAlt: "Fleur de Soie perfume bottle",
       size: "50ml",
       unitPrice: "160.00",
       stock: 2, // Low stock (reorderLevel = 5) — Workflow 2 demo product
@@ -308,7 +314,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Creamy white magnolia at full bloom, softened by sheer musks and vanilla orchid.",
-      imageUrl: "https://images.unsplash.com/photo-1541643600914-78b084683702?w=800",
+      imageUrl: null,
+      imageAlt: "Magnolia Blanche perfume bottle",
       size: "75ml",
       unitPrice: "145.00",
       stock: 20,
@@ -321,7 +328,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Neroli and orange blossom absolute from Tunisia, brightened by petit grain and dried on honeyed amber.",
-      imageUrl: "https://images.unsplash.com/photo-1541643600914-78b084683702?w=800",
+      imageUrl: null,
+      imageAlt: "Orange Blossom Elixir perfume bottle",
       size: "100ml",
       unitPrice: "175.00",
       stock: 0, // Out of stock — demo for E-Commerce badge
@@ -335,7 +343,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Warm labdanum amber enveloped in tonka bean, Tahitian vanilla, and frankincense smoke.",
-      imageUrl: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800",
+      imageUrl: null,
+      imageAlt: "Ambre Céleste perfume bottle",
       size: "100ml",
       unitPrice: "210.00",
       stock: 8,
@@ -348,7 +357,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Skin-intimate white musk layered with cashmeran, sandalwood shavings, and aldehydic warmth.",
-      imageUrl: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800",
+      imageUrl: null,
+      imageAlt: "Musc de Nuit perfume bottle",
       size: "50ml",
       unitPrice: "135.00",
       stock: 4, // Low stock (reorderLevel = 4)
@@ -361,7 +371,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Spanish saffron, intoxicatingly woven with rose absolute, smoky birch, and warm leather accord.",
-      imageUrl: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800",
+      imageUrl: null,
+      imageAlt: "Safran Précieux perfume bottle",
       size: "100ml",
       unitPrice: "225.00",
       stock: 6,
@@ -374,7 +385,8 @@ async function main() {
       brand: "VÉLORA Atelier",
       description:
         "Madagascar black vanilla pod absolute, deepened with benzoin resin, dark cocoa, and patchouli.",
-      imageUrl: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800",
+      imageUrl: null,
+      imageAlt: "Vanille Noire perfume bottle",
       size: "75ml",
       unitPrice: "150.00",
       stock: 18,
@@ -386,7 +398,7 @@ async function main() {
   for (const p of productsData) {
     const product = await prisma.product.upsert({
       where: { sku: p.sku },
-      update: {},
+      update: { imageUrl: p.imageUrl, imageAlt: p.imageAlt },
       create: p,
     });
     products[p.sku] = product;

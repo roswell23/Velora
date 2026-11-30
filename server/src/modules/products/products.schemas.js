@@ -6,6 +6,7 @@ export const createProductSchema = z.object({
   brand: z.string().trim().min(1).max(100),
   description: z.string().max(2000),
   imageUrl: z.string().url().max(500).refine((value) => /^https?:\/\//i.test(value), "Image URL must use HTTP or HTTPS."),
+  imageAlt: z.string().trim().max(255).optional(),
   size: z.string().trim().min(1).max(30),
   unitPrice: z.number().positive(),
   stock: z.number().int().nonnegative().default(0),
@@ -25,6 +26,7 @@ export const updateProductSchema = z.object({
     .refine((value) => /^https?:\/\//i.test(value), "Image URL must use HTTP or HTTPS.")
     .optional()
     .or(z.literal('')),
+  imageAlt: z.string().trim().max(255).optional(),
   size: z.string().trim().min(1).max(30).optional(),
   unitPrice: z.number().positive().optional(),
   reorderLevel: z.number().int().nonnegative().optional(),

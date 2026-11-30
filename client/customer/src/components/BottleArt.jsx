@@ -1,4 +1,16 @@
 const familyTone = { Woody: "sand", Floral: "rose", Oriental: "amber", Citrus: "cream" };
+const unapprovedLegacyImageIds = [
+  "photo-1592945403244-b3fbafd7f539",
+  "photo-1547887537-6158d64c35b3",
+  "photo-1587017539504-67cfbddac569",
+  "photo-1541643600914-78b084683702",
+];
+
+function getProductImage(product) {
+  const imageUrl = product.imageUrl || "";
+  if (unapprovedLegacyImageIds.some((imageId) => imageUrl.includes(imageId))) return null;
+  return imageUrl || null;
+}
 
 export function mapProduct(product, index = 0) {
   return {
@@ -15,10 +27,25 @@ export function mapProduct(product, index = 0) {
     stock: product.stock,
     soldQuantity: product.soldQuantity || 0,
     reorderLevel: product.reorderLevel,
-    imageUrl: product.imageUrl,
+    image: getProductImage(product),
+    imageUrl: getProductImage(product),
+    imageAlt: product.imageAlt || `${product.name} perfume bottle`,
     label: ["SIGNATURE", "ATELIER EDIT", "NEW ARRIVAL"][index] || "",
     tone: familyTone[product.category?.name] || "sand",
   };
+}
+
+export function ProductImagePlaceholder({ name, tone = "sand" }) {
+  return (
+    <div
+      className="product-image-placeholder"
+      role="img"
+      aria-label={`${name} Vélora bottle illustration. Product photo coming soon.`}
+    >
+      <BottleArt name={name} tone={tone} />
+      <span className="product-image-placeholder-label">Image coming soon</span>
+    </div>
+  );
 }
 
 export function getStockStatus(stock, reorderLevel = 5) {

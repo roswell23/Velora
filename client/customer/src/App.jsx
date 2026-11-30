@@ -1,14 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   LoaderCircle,
-  Pause,
-  Play,
   Search,
   ShoppingBag,
   X,
@@ -39,19 +35,9 @@ function StorefrontPage() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("curated");
   const [featuredId, setFeaturedId] = useState(null);
-  const [canScrollCarouselBack, setCanScrollCarouselBack] = useState(false);
-  const [canScrollCarouselForward, setCanScrollCarouselForward] = useState(false);
-  const [carouselHasOverflow, setCarouselHasOverflow] = useState(false);
-  const [carouselProgress, setCarouselProgress] = useState(0);
-  const [carouselAutoplayEnabled, setCarouselAutoplayEnabled] = useState(true);
-  const [carouselHovered, setCarouselHovered] = useState(false);
-  const [carouselFocused, setCarouselFocused] = useState(false);
-  const [carouselPointerDown, setCarouselPointerDown] = useState(false);
-  const [pageIsVisible, setPageIsVisible] = useState(() => document.visibilityState === "visible");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-  const productCarouselRef = useRef(null);
 
   useEffect(() => {
     if (!location.hash) return;
@@ -85,7 +71,9 @@ function StorefrontPage() {
     () => ["All fragrances", ...new Set(fragrances.map((item) => item.family))],
     [fragrances]
   );
+  const familyFilters = ["Oriental", "Floral", "Woody"].filter((item) => families.includes(item));
   const featuredFragrance = fragrances.find((item) => item.id === featuredId) || fragrances[0] || null;
+  const collectionPreview = visibleFragrances.slice(0, 3);
 
   useEffect(() => {
     let ignore = false;
@@ -128,7 +116,7 @@ function StorefrontPage() {
     api
       .get("/products/best-sellers")
       .then((response) => {
-        if (!ignore) setBestSellers(response.data.map(mapProduct));
+        if (!ignore) setBestSellers(response.data.slice(0, 3).map(mapProduct));
       })
       .catch(() => {
         if (!ignore) setBestSellers([]);
@@ -137,109 +125,6 @@ function StorefrontPage() {
       ignore = true;
     };
   }, [catalogReloadKey]);
-
-  const updateCarouselControls = useCallback(() => {
-    const carousel = productCarouselRef.current;
-    if (!carousel) {
-      setCanScrollCarouselBack(false);
-      setCanScrollCarouselForward(false);
-      setCarouselHasOverflow(false);
-      setCarouselProgress(0);
-      return;
-    }
-    const maximumScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
-    setCanScrollCarouselBack(carousel.scrollLeft > 2);
-    setCanScrollCarouselForward(carousel.scrollLeft < maximumScroll - 2);
-    setCarouselHasOverflow(maximumScroll > 2);
-    setCarouselProgress(
-      maximumScroll > 2 ? Math.min(1, Math.max(0, carousel.scrollLeft / maximumScroll)) : 0
-    );
-  }, []);
-
-  function moveProductCarousel(direction) {
-    const carousel = productCarouselRef.current;
-    const firstProduct = carousel?.querySelector(".product-card");
-    if (!carousel || !firstProduct) return;
-    const gap = Number.parseFloat(window.getComputedStyle(carousel).columnGap) || 0;
-    const step = firstProduct.getBoundingClientRect().width + gap;
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth";
-    carousel.scrollBy({ left: direction * step, behavior });
-  }
-
-  useEffect(() => {
-    const carousel = productCarouselRef.current;
-    if (!carousel) {
-      updateCarouselControls();
-      return undefined;
-    }
-    carousel.scrollTo({ left: 0, behavior: "auto" });
-    const frameId = window.requestAnimationFrame(updateCarouselControls);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [visibleFragrances, family, search, sort, updateCarouselControls]);
-
-  useEffect(() => {
-    window.addEventListener("resize", updateCarouselControls);
-    return () => window.removeEventListener("resize", updateCarouselControls);
-  }, [updateCarouselControls]);
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handleMotionPreference = () => setPrefersReducedMotion(motionPreference.matches);
-    const handleVisibilityChange = () => setPageIsVisible(document.visibilityState === "visible");
-
-    motionPreference.addEventListener("change", handleMotionPreference);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => {
-      motionPreference.removeEventListener("change", handleMotionPreference);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (
-      !carouselAutoplayEnabled ||
-      prefersReducedMotion ||
-      carouselHovered ||
-      carouselFocused ||
-      carouselPointerDown ||
-      !pageIsVisible ||
-      visibleFragrances.length < 2
-    ) {
-      return undefined;
-    }
-
-    const intervalId = window.setInterval(() => {
-      const carousel = productCarouselRef.current;
-      const firstProduct = carousel?.querySelector(".product-card");
-      if (!carousel || !firstProduct) return;
-
-      const gap = Number.parseFloat(window.getComputedStyle(carousel).columnGap) || 0;
-      const step = firstProduct.getBoundingClientRect().width + gap;
-      const maximumScroll = carousel.scrollWidth - carousel.clientWidth;
-      const behavior = prefersReducedMotion ? "auto" : "smooth";
-
-      if (maximumScroll <= 2) return;
-      if (carousel.scrollLeft >= maximumScroll - 2) {
-        carousel.scrollTo({ left: 0, behavior });
-      } else if (carousel.scrollLeft + step >= maximumScroll - 2) {
-        carousel.scrollTo({ left: maximumScroll, behavior });
-      } else {
-        carousel.scrollBy({ left: step, behavior });
-      }
-    }, 4500);
-
-    return () => window.clearInterval(intervalId);
-  }, [
-    carouselAutoplayEnabled,
-    carouselFocused,
-    carouselHovered,
-    carouselPointerDown,
-    pageIsVisible,
-    prefersReducedMotion,
-    visibleFragrances,
-  ]);
 
   function resetCollection() {
     setSearch("");
@@ -419,11 +304,10 @@ function StorefrontPage() {
               <p className="section-aside">The fragrances our customers return to.</p>
             </div>
             <div className="best-sellers-grid" role="list" aria-label="Best-selling fragrances">
-              {bestSellers.map((product, index) => (
+              {bestSellers.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
-                  index={index}
                   showBadge={false}
                 />
               ))}
@@ -435,10 +319,6 @@ function StorefrontPage() {
         <section
           className="collection-section"
           id="collection"
-          onFocusCapture={() => setCarouselFocused(true)}
-          onBlurCapture={(event) =>
-            setCarouselFocused(event.currentTarget.contains(event.relatedTarget))
-          }
         >
           <div className="section-heading">
             <div>
@@ -449,56 +329,19 @@ function StorefrontPage() {
             </div>
             <div className="collection-heading-actions">
               <p className="section-aside">A study in feeling, bottled.</p>
-              <div
-                className="carousel-controls"
-                aria-label="Collection carousel controls"
-                onMouseEnter={() => setCarouselHovered(true)}
-                onMouseLeave={() => setCarouselHovered(false)}
-              >
-                <button
-                  type="button"
-                  className={`carousel-autoplay-button ${carouselAutoplayEnabled && !prefersReducedMotion ? "is-active" : ""}`}
-                  aria-label={
-                    prefersReducedMotion
-                      ? "Automatic carousel disabled by reduced-motion preference"
-                      : carouselAutoplayEnabled
-                        ? "Pause automatic carousel"
-                        : "Play automatic carousel"
-                  }
-                  aria-pressed={carouselAutoplayEnabled && !prefersReducedMotion}
-                  disabled={prefersReducedMotion}
-                  onClick={() => setCarouselAutoplayEnabled((enabled) => !enabled)}
-                >
-                  {carouselAutoplayEnabled && !prefersReducedMotion ? (
-                    <Pause size={14} />
-                  ) : (
-                    <Play size={14} />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Show previous fragrances"
-                  aria-controls="fragrance-carousel"
-                  disabled={!canScrollCarouselBack}
-                  onClick={() => moveProductCarousel(-1)}
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Show more fragrances"
-                  aria-controls="fragrance-carousel"
-                  disabled={!canScrollCarouselForward}
-                  onClick={() => moveProductCarousel(1)}
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
             </div>
           </div>
 
           <div className="collection-controls">
             <div className="family-tabs" role="group" aria-label="Filter by fragrance family">
+              <button
+                type="button"
+                className={family === "All fragrances" ? "family-tab active" : "family-tab"}
+                aria-pressed={family === "All fragrances"}
+                onClick={() => setFamily("All fragrances")}
+              >
+                All fragrances
+              </button>
               <button
                 type="button"
                 className={sort === "best-sellers" ? "family-tab active" : "family-tab"}
@@ -507,7 +350,7 @@ function StorefrontPage() {
               >
                 Best sellers
               </button>
-              {families.map((item) => (
+              {familyFilters.map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -559,32 +402,17 @@ function StorefrontPage() {
                 Try again
               </button>
             </div>
-          ) : visibleFragrances.length ? (
+          ) : collectionPreview.length ? (
             <>
               <div
-                className="product-carousel-track"
-                id="fragrance-carousel"
-                ref={productCarouselRef}
+                className="collection-product-grid"
                 role="list"
                 aria-label="Fragrance collection"
-                aria-live="off"
-                onMouseEnter={() => setCarouselHovered(true)}
-                onMouseLeave={() => setCarouselHovered(false)}
-                onPointerDown={() => setCarouselPointerDown(true)}
-                onPointerUp={() => setCarouselPointerDown(false)}
-                onPointerCancel={() => setCarouselPointerDown(false)}
-                onPointerLeave={() => setCarouselPointerDown(false)}
-                onScroll={updateCarouselControls}
               >
-                {visibleFragrances.map((product, index) => (
-                  <ProductCard key={product.id} product={product} index={index} />
+                {collectionPreview.map((product) => (
+                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
-              {carouselHasOverflow && (
-                <div className="carousel-progress" aria-hidden="true">
-                  <span style={{ left: `${carouselProgress * 72}%` }} />
-                </div>
-              )}
             </>
           ) : (
             <div className="empty-search">
@@ -598,8 +426,9 @@ function StorefrontPage() {
           <div className="catalog-link-wrap">
             <div className="catalog-summary">
               <span aria-live="polite" aria-atomic="true">
-                {visibleFragrances.length}{" "}
-                {visibleFragrances.length === 1 ? "fragrance" : "fragrances"} in this collection
+                {visibleFragrances.length > collectionPreview.length
+                  ? `Showing first ${collectionPreview.length} of ${visibleFragrances.length} fragrances`
+                  : `${visibleFragrances.length} ${visibleFragrances.length === 1 ? "fragrance" : "fragrances"} in this collection`}
                 {isFiltered ? ` (of ${fragrances.length})` : ""}
               </span>
               {isFiltered && (

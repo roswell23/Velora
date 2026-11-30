@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Heart, Plus } from "lucide-react";
-import BottleArt, { getStockStatus } from "./BottleArt.jsx";
+import { ProductImagePlaceholder, getStockStatus } from "./BottleArt.jsx";
 import { useBag } from "../hooks/useBag.jsx";
 import { formatPrice } from "../utils/formatMoney.js";
 
-export default function ProductCard({ product, index = null, showBadge = true }) {
+export default function ProductCard({ product, showBadge = true }) {
   const [imageFailed, setImageFailed] = useState(false);
   const { bag, saved, addToBag, setBagOpen, toggleSaved } = useBag();
   const isSaved = saved.includes(product.id);
@@ -21,16 +21,16 @@ export default function ProductCard({ product, index = null, showBadge = true })
           className="product-image-link"
           aria-label={`View details for ${product.name}`}
         >
-          {product.imageUrl && !imageFailed ? (
+          {product.image && !imageFailed ? (
             <img
               className="catalog-product-photo"
-              src={product.imageUrl}
-              alt={`${product.name} perfume`}
+              src={product.image}
+              alt={product.imageAlt}
               loading="lazy"
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <BottleArt name={product.name} tone={product.tone} />
+            <ProductImagePlaceholder name={product.name} tone={product.tone} />
           )}
         </Link>
         {product.isBestSeller ? (
@@ -49,25 +49,16 @@ export default function ProductCard({ product, index = null, showBadge = true })
         </button>
       </div>
       <div className="product-details">
+        <p className="product-family">{product.family}</p>
         <div className="product-meta">
-          <div>
-            <p className="product-family">
-              {product.family} · {product.volume}
-            </p>
-            <h3>
-              <Link to={`/product/${product.id}`} className="product-title-link">
-                {product.name}
-              </Link>
-            </h3>
-          </div>
+          <h3>
+            <Link to={`/product/${product.id}`} className="product-title-link">
+              {product.name}
+            </Link>
+          </h3>
           <span className="product-price">{formatPrice(product.price)}</span>
         </div>
-        <div className="product-size-row">
-          <p className="product-size">{product.size}</p>
-          {index !== null && (
-            <span className="product-number">{String(index + 1).padStart(2, "0")}</span>
-          )}
-        </div>
+        <p className="product-size">{product.size}</p>
         <div className="product-stock-row">
           <p className={`stock-note ${stockMeta.className}`}>
             <i /> {stockMeta.label}

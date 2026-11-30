@@ -134,7 +134,8 @@ model Product {
   name         String   @db.VarChar(150)
   brand        String   @db.VarChar(100)
   description  String   @db.Text
-  imageUrl     String   @db.VarChar(500)
+  imageUrl     String?  @db.VarChar(500)
+  imageAlt     String   @default("") @db.VarChar(255)
   size         String   @db.VarChar(30)
   unitPrice    Decimal  @db.Decimal(10, 2)
   stock        Int      @default(0)

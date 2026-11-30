@@ -190,7 +190,10 @@ export async function createProduct(data) {
 
 async function createProductRecord(data) {
   return prisma.product.create({
-    data,
+    data: {
+      ...data,
+      imageAlt: data.imageAlt || `${data.name} perfume bottle`,
+    },
     include: { category: { select: { id: true, name: true } } },
   });
 }

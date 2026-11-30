@@ -79,7 +79,8 @@ Search and filter products catalog.
       "name": "Santal Royale",
       "brand": "VÉLORA Atelier",
       "description": "Australian sandalwood layered with dark cardamom and leather.",
-      "imageUrl": "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539",
+      "imageUrl": null,
+      "imageAlt": "Santal Royale perfume bottle",
       "size": "100ml",
       "unitPrice": "185.00",
       "stock": 14,
@@ -121,7 +122,8 @@ Fetch single product details.
     "name": "Santal Royale",
     "brand": "VÉLORA Atelier",
     "description": "Australian sandalwood layered with dark cardamom and leather.",
-    "imageUrl": "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539",
+    "imageUrl": null,
+    "imageAlt": "Santal Royale perfume bottle",
     "size": "100ml",
     "unitPrice": "185.00",
     "stock": 14,
@@ -161,7 +163,8 @@ Create a new product.
   "name": "Oud Mystère",
   "brand": "VÉLORA Atelier",
   "description": "Smoky Cambodian oud with Bulgarian damask rose.",
-  "imageUrl": "https://images.unsplash.com/photo-1547887537-6158d64c35b3",
+  "imageUrl": "https://images.example.com/oud-mystere.webp",
+  "imageAlt": "Oud Mystère perfume bottle",
   "size": "50ml",
   "unitPrice": 240.00,
   "stock": 10,
@@ -171,7 +174,7 @@ Create a new product.
 
 ### Response `201 Created`
 
-Returns the created active product with `201 Created`. If `sku` is omitted, the API generates a unique category-prefixed SKU such as `VEL-ORIE-005`. `imageUrl` must be a public HTTPS or HTTP image URL (up to 500 characters); the customer catalog uses it for product cards and details. Product images are linked by URL; file upload storage is not configured.
+Returns the created active product with `201 Created`. If `sku` is omitted, the API generates a unique category-prefixed SKU such as `VEL-ORIE-005`. `imageUrl` must be a public HTTPS or HTTP image URL (up to 500 characters); `imageAlt` may provide a product-specific accessible description. Stored products may have a null image URL until an approved product photo is available. The customer catalog shows an “Image coming soon” placeholder in that case. Product images are linked by URL; file upload storage is not configured.
 
 - Required: `categoryId`, `name`, `brand`, `description`, `imageUrl`, `size`, and `unitPrice`.
 - Optional: `sku` (generated automatically when omitted).

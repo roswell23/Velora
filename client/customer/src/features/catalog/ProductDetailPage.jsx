@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import StorefrontLayout from "../../components/StorefrontLayout.jsx";
-import BottleArt, { getStockStatus, mapProduct } from "../../components/BottleArt.jsx";
+import { ProductImagePlaceholder, getStockStatus, mapProduct } from "../../components/BottleArt.jsx";
 import ProductCard from "../../components/ProductCard.jsx";
 import LoadingIndicator from "../../components/LoadingIndicator.jsx";
 import { useBag } from "../../hooks/useBag.jsx";
@@ -133,15 +133,15 @@ export default function ProductDetailPage() {
           <>
             <section className="product-detail-grid" aria-labelledby="product-detail-title">
               <div className={`product-detail-media ${product.tone}`}>
-                {product.imageUrl && !imageFailed ? (
+                {product.image && !imageFailed ? (
                   <img
                     className="product-detail-photo"
-                    src={product.imageUrl}
-                    alt={`${product.name} perfume`}
+                    src={product.image}
+                    alt={product.imageAlt}
                     onError={() => setImageFailed(true)}
                   />
                 ) : (
-                  <BottleArt name={product.name} tone={product.tone} large />
+                  <ProductImagePlaceholder name={product.name} tone={product.tone} />
                 )}
                 <span className="product-label">{product.family.toUpperCase()}</span>
                 <button

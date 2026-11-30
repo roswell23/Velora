@@ -65,7 +65,8 @@ erDiagram
         string name
         string brand
         string description
-        string imageUrl
+        string imageUrl "nullable until approved photo is ready"
+        string imageAlt
         string size "e.g. 50ml, 100ml"
         decimal unitPrice "Decimal(10,2)"
         int stock "CHECK (stock >= 0)"
@@ -201,7 +202,8 @@ erDiagram
 | `name`         | `VARCHAR(150)`  | No       | `INDEX`                       | Fragrance name                                      |
 | `brand`        | `VARCHAR(100)`  | No       |                               | Brand name (VÉLORA or partnered atelier)            |
 | `description`  | `TEXT`          | No       |                               | Olfactory notes and description                     |
-| `imageUrl`     | `VARCHAR(500)`  | No       |                               | Web image URL                                       |
+| `imageUrl`     | `VARCHAR(500)`  | Yes      |                               | Approved product image URL; null until one is ready |
+| `imageAlt`     | `VARCHAR(255)`  | No       | `DEFAULT ''`                  | Product-specific accessible image description      |
 | `size`         | `VARCHAR(30)`   | No       |                               | Bottle volume (e.g., "50ml", "100ml")               |
 | `unitPrice`    | `DECIMAL(10,2)` | No       |                               | Current retail selling price                        |
 | `stock`        | `INT`           | No       | `CHECK (stock >= 0)`          | Available physical stock quantity                   |
