@@ -1,0 +1,111 @@
+erDiagram
+    User o|--o| Customer : "account"
+    User o|--o{ Order : "creates"
+    User o|--o{ Order : "fulfills"
+    User ||--o{ Payment : "records"
+    User ||--o{ StockMovement : "performs"
+    User ||--o{ PasswordResetToken : "owns"
+    User o|--o{ AuditLog : "acts in"
+    Category ||--o{ Product : "classifies"
+    Customer ||--o{ Order : "places"
+    Order ||--o{ OrderItem : "contains"
+    Order ||--o| Payment : "settled by"
+    Order o|--o{ StockMovement : "references"
+    Product ||--o{ OrderItem : "ordered in"
+    Product ||--o{ StockMovement : "tracks"
+
+    User {
+        int id PK
+        string name
+        string email UK
+        string passwordHash
+        Role role
+        boolean isActive
+    }
+    Customer {
+        int id PK
+        int userId FK "nullable, unique; walk-ins"
+        string name
+        string phone
+        string email
+        string address
+    }
+    Category {
+        int id PK
+        string name UK
+        string description
+    }
+    Product {
+        int id PK
+        int categoryId FK
+        string sku UK
+        string name
+        string brand
+        string size
+        decimal unitPrice
+        int stock
+        int reorderLevel
+        boolean isActive
+    }
+    Order {
+        int id PK
+        string orderNumber UK
+        int customerId FK
+        int createdById FK "nullable"
+        int fulfilledById FK "nullable"
+        OrderSource source
+        OrderStatus status
+        PaymentStatus paymentStatus
+        PaymentMethod paymentMethod
+        decimal total
+    }
+    OrderItem {
+        int id PK
+        int orderId FK
+        int productId FK
+        string productName
+        decimal unitPrice
+        int quantity
+        decimal lineTotal
+    }
+    Payment {
+        int id PK
+        int orderId FK "unique"
+        decimal amount
+        PaymentRecordMethod method
+        string referenceNo
+        int recordedById FK
+        datetime paidAt
+    }
+    StockMovement {
+        int id PK
+        int productId FK
+        int referenceOrderId FK "nullable"
+        int performedById FK
+        StockMovementType type
+        int quantity
+        decimal unitCost
+        datetime createdAt
+    }
+    PasswordResetToken {
+        int id PK
+        int userId FK
+        string tokenHash UK
+        datetime expiresAt
+        datetime usedAt
+    }
+    EmailVerificationCode {
+        int id PK
+        string email
+        string codeHash
+        datetime expiresAt
+        datetime usedAt
+    }
+    AuditLog {
+        int id PK
+        int actorId FK "nullable"
+        string action
+        string entityType
+        string entityId
+        datetime createdAt
+    }

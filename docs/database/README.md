@@ -2,7 +2,8 @@
 
 This folder contains the complete centralized database architecture for VÉLORA:
 
-- [`erd.md`](./erd.md): Complete Mermaid Entity-Relationship Diagram (ERD), table specifications, field types, constraints, and relational invariants.
+- [`erd.md`](./erd.md): ERD, table specifications, field types, constraints, and relational invariants.
+- [`erd.mmd`](./erd.mmd): Standalone Mermaid ERD source for rendering or sharing.
 
 ## Summary of Tables (11 Tables)
 

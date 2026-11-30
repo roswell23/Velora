@@ -215,181 +215,200 @@ async function main() {
     },
   });
 
+  const maleCategory = await prisma.category.upsert({
+    where: { name: "Male" },
+    update: {},
+    create: {
+      name: "Male",
+      description: "Perfumes curated for men, from fresh and aromatic to deep and woody.",
+    },
+  });
+
+  const femaleCategory = await prisma.category.upsert({
+    where: { name: "Female" },
+    update: {},
+    create: {
+      name: "Female",
+      description: "Perfumes curated for women, from soft florals to rich, luminous blends.",
+    },
+  });
+
   console.log("✅ Categories seeded.");
 
   // ----------------------------------------------------------------
-  // 5. Products (12 perfumes, some low on stock)
+  // 5. Products (13 perfumes, some low on stock)
   // ----------------------------------------------------------------
   const productsData = [
-    // Woody
+    // Men's perfumes
     {
-      categoryId: woodyCategory.id,
+      categoryId: maleCategory.id,
       sku: "VEL-WOOD-001",
-      name: "Santal Royale",
-      brand: "VÉLORA Atelier",
-      description:
-        "Creamy Australian sandalwood entwined with dark cardamom, smoky leather, and a whisper of orris. A warm, meditative signature.",
+      name: "Dior Sauvage",
+      brand: "Dior",
+      description: "A bold men's fragrance with a fresh, aromatic character.",
       imageUrl: null,
-      imageAlt: "Santal Royale perfume bottle",
+      imageAlt: "Dior Sauvage perfume bottle",
       size: "100ml",
       unitPrice: "185.00",
       stock: 10,
       reorderLevel: 5,
     },
     {
-      categoryId: woodyCategory.id,
+      categoryId: maleCategory.id,
       sku: "VEL-WOOD-002",
-      name: "Oud Mystère",
-      brand: "VÉLORA Atelier",
-      description:
-        "Smoky Cambodian oud resinous heart with Bulgarian damask rose and black saffron. The essence of Eastern luxury.",
+      name: "Bleu de Chanel",
+      brand: "Chanel",
+      description: "A refined men's fragrance with an aromatic, woody character.",
       imageUrl: null,
-      imageAlt: "Oud Mystère perfume bottle",
+      imageAlt: "Bleu de Chanel perfume bottle",
       size: "50ml",
       unitPrice: "240.00",
       stock: 7,
       reorderLevel: 4,
     },
     {
-      categoryId: woodyCategory.id,
+      categoryId: maleCategory.id,
       sku: "VEL-WOOD-003",
-      name: "Vétiver Noir",
-      brand: "VÉLORA Atelier",
-      description:
-        "Haitian vetiver root smoked over birch tar, grounded by Haitian ylang-ylang and a touch of marine salt.",
+      name: "Versace Eros",
+      brand: "Versace",
+      description: "A confident men's fragrance with a fresh, warm character.",
       imageUrl: null,
-      imageAlt: "Vétiver Noir perfume bottle",
+      imageAlt: "Versace Eros perfume bottle",
       size: "100ml",
       unitPrice: "165.00",
       stock: 3, // Low stock (reorderLevel = 5)
       reorderLevel: 5,
     },
     {
-      categoryId: woodyCategory.id,
+      categoryId: maleCategory.id,
       sku: "VEL-WOOD-004",
-      name: "Cèdre Élite",
-      brand: "VÉLORA Atelier",
-      description:
-        "Atlas cedar from Morocco paired with bergamot, cool ginger, and warm amber base. Effortlessly refined.",
+      name: "Acqua di Giò",
+      brand: "Giorgio Armani",
+      description: "A fresh men's fragrance inspired by the sea and Mediterranean air.",
       imageUrl: null,
-      imageAlt: "Cèdre Élite perfume bottle",
+      imageAlt: "Acqua di Giò perfume bottle",
       size: "75ml",
       unitPrice: "155.00",
       stock: 15,
       reorderLevel: 5,
     },
-    // Floral
+    // Men's perfumes
     {
-      categoryId: floralCategory.id,
+      categoryId: maleCategory.id,
       sku: "VEL-FLOR-001",
-      name: "Rose Impériale",
-      brand: "VÉLORA Atelier",
-      description:
-        "Five hundred hand-picked Bulgarian roses distilled into a timeless floral with lychee, peony, and white musk.",
+      name: "Paco Rabanne 1 Million",
+      brand: "Rabanne",
+      description: "A distinctive men's fragrance with a warm, spicy character.",
       imageUrl: null,
-      imageAlt: "Rose Impériale perfume bottle",
+      imageAlt: "Paco Rabanne 1 Million perfume bottle",
       size: "100ml",
       unitPrice: "195.00",
       stock: 12,
       reorderLevel: 5,
     },
     {
-      categoryId: floralCategory.id,
+      categoryId: maleCategory.id,
       sku: "VEL-FLOR-002",
-      name: "Fleur de Soie",
-      brand: "VÉLORA Atelier",
-      description:
-        "Gossamer silk jasmine from Grasse layered over tuberose, lilac, and powdery sandalwood.",
+      name: "Hugo Boss Bottled",
+      brand: "Hugo Boss",
+      description: "A modern men's fragrance with a warm, refined character.",
       imageUrl: null,
-      imageAlt: "Fleur de Soie perfume bottle",
+      imageAlt: "Hugo Boss Bottled perfume bottle",
       size: "50ml",
       unitPrice: "160.00",
       stock: 2, // Low stock (reorderLevel = 5) — Workflow 2 demo product
       reorderLevel: 5,
     },
     {
-      categoryId: floralCategory.id,
+      categoryId: maleCategory.id,
       sku: "VEL-FLOR-003",
-      name: "Magnolia Blanche",
-      brand: "VÉLORA Atelier",
-      description:
-        "Creamy white magnolia at full bloom, softened by sheer musks and vanilla orchid.",
+      name: "Montblanc Explorer",
+      brand: "Montblanc",
+      description: "An adventurous men's fragrance with fresh, woody notes.",
       imageUrl: null,
-      imageAlt: "Magnolia Blanche perfume bottle",
+      imageAlt: "Montblanc Explorer perfume bottle",
       size: "75ml",
       unitPrice: "145.00",
       stock: 20,
       reorderLevel: 5,
     },
     {
-      categoryId: floralCategory.id,
+      categoryId: femaleCategory.id,
       sku: "VEL-FLOR-004",
-      name: "Orange Blossom Elixir",
-      brand: "VÉLORA Atelier",
-      description:
-        "Neroli and orange blossom absolute from Tunisia, brightened by petit grain and dried on honeyed amber.",
+      name: "Chanel No. 5",
+      brand: "Chanel",
+      description: "A timeless women's fragrance with an elegant floral character.",
       imageUrl: null,
-      imageAlt: "Orange Blossom Elixir perfume bottle",
+      imageAlt: "Chanel No. 5 perfume bottle",
       size: "100ml",
       unitPrice: "175.00",
       stock: 0, // Out of stock — demo for E-Commerce badge
       reorderLevel: 5,
     },
-    // Oriental
+    // Women's perfumes
     {
-      categoryId: orientalCategory.id,
+      categoryId: femaleCategory.id,
       sku: "VEL-ORIE-001",
-      name: "Ambre Céleste",
-      brand: "VÉLORA Atelier",
-      description:
-        "Warm labdanum amber enveloped in tonka bean, Tahitian vanilla, and frankincense smoke.",
+      name: "Dior J'adore",
+      brand: "Dior",
+      description: "A luminous women's fragrance with a rich floral character.",
       imageUrl: null,
-      imageAlt: "Ambre Céleste perfume bottle",
+      imageAlt: "Dior J'adore perfume bottle",
       size: "100ml",
       unitPrice: "210.00",
       stock: 8,
       reorderLevel: 4,
     },
     {
-      categoryId: orientalCategory.id,
+      categoryId: femaleCategory.id,
       sku: "VEL-ORIE-002",
-      name: "Musc de Nuit",
-      brand: "VÉLORA Atelier",
-      description:
-        "Skin-intimate white musk layered with cashmeran, sandalwood shavings, and aldehydic warmth.",
+      name: "YSL Libre",
+      brand: "Yves Saint Laurent",
+      description: "A bold women's fragrance with a fresh floral character.",
       imageUrl: null,
-      imageAlt: "Musc de Nuit perfume bottle",
+      imageAlt: "YSL Libre perfume bottle",
       size: "50ml",
       unitPrice: "135.00",
       stock: 4, // Low stock (reorderLevel = 4)
       reorderLevel: 4,
     },
     {
-      categoryId: orientalCategory.id,
+      categoryId: femaleCategory.id,
       sku: "VEL-ORIE-003",
-      name: "Safran Précieux",
-      brand: "VÉLORA Atelier",
-      description:
-        "Spanish saffron, intoxicatingly woven with rose absolute, smoky birch, and warm leather accord.",
+      name: "Lancôme La Vie Est Belle",
+      brand: "Lancôme",
+      description: "A joyful women's fragrance with a sweet, elegant character.",
       imageUrl: null,
-      imageAlt: "Safran Précieux perfume bottle",
+      imageAlt: "Lancôme La Vie Est Belle perfume bottle",
       size: "100ml",
       unitPrice: "225.00",
       stock: 6,
       reorderLevel: 4,
     },
     {
-      categoryId: orientalCategory.id,
+      categoryId: femaleCategory.id,
       sku: "VEL-ORIE-004",
-      name: "Vanille Noire",
-      brand: "VÉLORA Atelier",
-      description:
-        "Madagascar black vanilla pod absolute, deepened with benzoin resin, dark cocoa, and patchouli.",
+      name: "Carolina Herrera Good Girl",
+      brand: "Carolina Herrera",
+      description: "A striking women's fragrance with a warm, sophisticated character.",
       imageUrl: null,
-      imageAlt: "Vanille Noire perfume bottle",
+      imageAlt: "Carolina Herrera Good Girl perfume bottle",
       size: "75ml",
       unitPrice: "150.00",
       stock: 18,
+      reorderLevel: 5,
+    },
+    {
+      categoryId: femaleCategory.id,
+      sku: "VEL-FEM-005",
+      name: "Versace Bright Crystal",
+      brand: "Versace",
+      description: "A bright women's fragrance with a fresh, delicate floral character.",
+      imageUrl: null,
+      imageAlt: "Versace Bright Crystal perfume bottle",
+      size: "90ml",
+      unitPrice: "155.00",
+      stock: 14,
       reorderLevel: 5,
     },
   ];
@@ -398,13 +417,20 @@ async function main() {
   for (const p of productsData) {
     const product = await prisma.product.upsert({
       where: { sku: p.sku },
-      update: { imageUrl: p.imageUrl, imageAlt: p.imageAlt },
+      update: {
+        categoryId: p.categoryId,
+        name: p.name,
+        brand: p.brand,
+        description: p.description,
+        imageUrl: p.imageUrl,
+        imageAlt: p.imageAlt,
+      },
       create: p,
     });
     products[p.sku] = product;
   }
 
-  console.log("✅ 12 products seeded.");
+  console.log("✅ 13 products seeded.");
 
   // ----------------------------------------------------------------
   // 6. Sample Orders
