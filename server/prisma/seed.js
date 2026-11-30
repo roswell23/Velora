@@ -22,22 +22,29 @@ const ARGON2_OPTIONS = {
   parallelism: 1,
 };
 
-const DEMO_PASSWORD = "DemoPass123!";
-
 async function hashPassword(password) {
   return argon2.hash(password, ARGON2_OPTIONS);
 }
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("The demo seed cannot run in production.");
+  }
+
+  const demoPassword = process.env.DEMO_SEED_PASSWORD;
+  if (!demoPassword || demoPassword.length < 14) {
+    throw new Error("Set DEMO_SEED_PASSWORD to a value of at least 14 characters before seeding.");
+  }
+
   console.log("🌱 Starting VÉLORA seed...");
 
   // ----------------------------------------------------------------
   // 1. Staff Users
   // ----------------------------------------------------------------
-  const adminHash = await hashPassword(DEMO_PASSWORD);
-  const salesHash = await hashPassword(DEMO_PASSWORD);
-  const inventoryHash = await hashPassword(DEMO_PASSWORD);
-  const financeHash = await hashPassword(DEMO_PASSWORD);
+  const adminHash = await hashPassword(demoPassword);
+  const salesHash = await hashPassword(demoPassword);
+  const inventoryHash = await hashPassword(demoPassword);
+  const financeHash = await hashPassword(demoPassword);
 
   const _admin = await prisma.user.upsert({
     where: { email: "admin@velora.local" },
@@ -88,7 +95,7 @@ async function main() {
   // ----------------------------------------------------------------
   // 2. Demo Customer Account (ONLINE)
   // ----------------------------------------------------------------
-  const customerHash = await hashPassword(DEMO_PASSWORD);
+  const customerHash = await hashPassword(demoPassword);
 
   const customerUser = await prisma.user.upsert({
     where: { email: "customer@velora.local" },
@@ -675,7 +682,7 @@ async function main() {
   console.log(`  Orders:         ${counts[4]}`);
   console.log(`  Payments:       ${counts[5]}`);
   console.log(`  Stock Moves:    ${counts[6]}`);
-  console.log("\n🎯 Demo Credentials (password for all: DemoPass123!):");
+    console.log("\\n🎯 Demo accounts seeded; the local seed password was not logged.");
   console.log("  ADMIN     → admin@velora.local       (ERP Portal :5174)");
   console.log("  SALES     → sales@velora.local       (ERP Portal :5174)");
   console.log("  INVENTORY → inventory@velora.local   (ERP Portal :5174)");

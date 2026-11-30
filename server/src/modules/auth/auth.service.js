@@ -19,6 +19,7 @@ const USER_SELECT = {
   email: true,
   role: true,
   isActive: true,
+  tokenVersion: true,
 };
 
 const REGISTRATION_CODE_TTL_MINUTES = 10;
@@ -211,8 +212,8 @@ export async function forgotPassword({ email }) {
     // rejected send is logged before the request finishes.
     try {
       await sendPasswordResetEmail(normalizedEmail, secret, user.role);
-    } catch (err) {
-      console.error("[Email] Failed to send reset email:", err.message);
+    } catch {
+      console.error("[Email] Failed to send password reset email.");
     }
   }
 
@@ -243,13 +244,21 @@ export async function resetPassword({ token, email, code, newPassword }) {
   const passwordHash = await hashPassword(newPassword);
 
   await prisma.$transaction(async (tx) => {
+    const now = new Date();
+    const claimedToken = await tx.passwordResetToken.updateMany({
+      where: {
+        id: record.id,
+        usedAt: null,
+        expiresAt: { gt: now },
+      },
+      data: { usedAt: now },
+    });
+
+    if (claimedToken.count !== 1) throw INVALID_ERR;
+
     await tx.user.update({
       where: { id: record.userId },
-      data: { passwordHash },
-    });
-    await tx.passwordResetToken.update({
-      where: { id: record.id },
-      data: { usedAt: new Date() },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
     });
   });
 

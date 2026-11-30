@@ -7,9 +7,14 @@ import { env } from "../config/env.js";
  * @returns {string} signed token
  */
 export function signToken(user) {
-  return jwt.sign({ id: user.id, email: user.email, role: user.role }, env.JWT_SECRET, {
+  return jwt.sign(
+    { id: user.id, email: user.email, role: user.role, ver: user.tokenVersion ?? 0 },
+    env.JWT_SECRET,
+    {
+    algorithm: "HS256",
     expiresIn: env.JWT_EXPIRES_IN,
-  });
+    }
+  );
 }
 
 /**
@@ -19,7 +24,7 @@ export function signToken(user) {
  */
 export function verifyToken(token) {
   try {
-    return jwt.verify(token, env.JWT_SECRET);
+    return jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] });
   } catch {
     return null;
   }

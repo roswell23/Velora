@@ -1,5 +1,6 @@
 import prisma from "../../utils/prisma.js";
 import { hashPassword } from "../../utils/password.js";
+import { writeAuditLog } from "../../utils/auditLog.js";
 
 const USER_SELECT = {
   id: true,
@@ -34,7 +35,7 @@ export async function listUsers({ search, limit, skip }) {
   return { users, total };
 }
 
-export async function createUser({ name, email, password, role }) {
+export async function createUser({ name, email, password, role }, actorUserId) {
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     const err = new Error("An account with that email already exists.");
@@ -43,19 +44,39 @@ export async function createUser({ name, email, password, role }) {
     throw err;
   }
   const passwordHash = await hashPassword(password);
-  return prisma.user.create({
-    data: { name, email, passwordHash, role },
-    select: USER_SELECT,
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: { name, email, passwordHash, role },
+      select: USER_SELECT,
+    });
+    await writeAuditLog(tx, {
+      actorId: actorUserId,
+      action: "USER_CREATED",
+      entityType: "User",
+      entityId: user.id,
+      details: { role },
+    });
+    return user;
   });
 }
 
-export async function updateUser(id, data) {
-  const user = await prisma.user.findUnique({ where: { id } });
-  if (!user) {
-    const err = new Error("User not found.");
-    err.statusCode = 404;
-    err.code = "NOT_FOUND";
-    throw err;
-  }
-  return prisma.user.update({ where: { id }, data, select: USER_SELECT });
+export async function updateUser(id, data, actorUserId) {
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({ where: { id } });
+    if (!user) {
+      const err = new Error("User not found.");
+      err.statusCode = 404;
+      err.code = "NOT_FOUND";
+      throw err;
+    }
+    const updatedUser = await tx.user.update({ where: { id }, data, select: USER_SELECT });
+    await writeAuditLog(tx, {
+      actorId: actorUserId,
+      action: "USER_UPDATED",
+      entityType: "User",
+      entityId: id,
+      details: Object.keys(data),
+    });
+    return updatedUser;
+  });
 }

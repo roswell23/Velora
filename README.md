@@ -116,9 +116,15 @@ Edit `server/.env` and set:
 DATABASE_URL="<pooled PostgreSQL connection string>"
 DIRECT_URL="<direct PostgreSQL connection string>"
 JWT_SECRET="<private random secret, at least 32 characters>"
+DEMO_SEED_PASSWORD="<seed password, at least 14 characters>"
+
+# Optional in dev (leave BREVO_API_KEY empty to log OTP codes to the server console)
+BREVO_API_KEY="<brevo-api-key>"
+BREVO_SENDER_EMAIL="<verified-brevo-sender-email>"
+BREVO_SENDER_NAME=VÉLORA
 ```
 
-For Neon, use its pooled URL for `DATABASE_URL` and direct, non-pooled URL for `DIRECT_URL`. For local PostgreSQL, both can use the same URL. Keep `server/.env` private and out of Git.
+For Neon, use its pooled URL for `DATABASE_URL` and direct, non-pooled URL for `DIRECT_URL`. For local PostgreSQL, both can use the same URL. For Brevo, `BREVO_SENDER_EMAIL` must be a verified sender in your Brevo account. Keep `server/.env` private and out of Git.
 
 ---
 
@@ -129,12 +135,12 @@ From the repository root, run Prisma from the server directory:
 ```bash
 cd server
 npx prisma generate
-npx prisma migrate dev --name init
+npx prisma migrate dev
 npx prisma db seed
 cd ..
 ```
 
-`prisma migrate dev --name init` creates the initial migration under `server/prisma/migrations/` and applies it to the development database configured in `server/.env`. Commit the generated migration with your code. For a deployment with committed migrations, run `npx prisma migrate deploy` from `server/` before starting the API. The seed script creates demo accounts, customers, categories, products, orders, payments, and stock movements. You can rerun it to restore missing demo records.
+`prisma migrate dev` applies committed migrations under `server/prisma/migrations/` to the development database configured in `server/.env`. For a deployment with committed migrations, run `npx prisma migrate deploy` from `server/` before starting the API. Make sure `DEMO_SEED_PASSWORD` (at least 14 characters) is set in `server/.env` before running `npx prisma db seed`. The seed script creates demo accounts, customers, categories, products, orders, payments, and stock movements. You can rerun it to restore missing demo records.
 
 ---
 
@@ -190,24 +196,24 @@ npm run dev:customer
 npm run dev:admin
 ```
 
-Check the API at `http://localhost:5000/api/health`. Open the storefront at `http://localhost:5173` and the ERP sign-in at `http://localhost:5174/login`.
+Check the API at `http://localhost:5000/api/health`. Open the storefront at `http://localhost:5173` (customer auth at `/login`, `/register`, `/forgot-password`, `/reset-password`) and the ERP sign-in at `http://localhost:5174/login`.
 
 ---
 
 ### 7. Sign In with a Demo Staff Account
 
-The seed script sets `DemoPass123!` as the password for each demo account.
+Set `DEMO_SEED_PASSWORD` in your local `server/.env` before running the seed. The seed script does not print this value and refuses to run in production.
 
 | Role      | Email                    | Password       |
 | --------- | ------------------------ | -------------- |
-| ADMIN     | `admin@velora.local`     | `DemoPass123!` |
-| SALES     | `sales@velora.local`     | `DemoPass123!` |
-| INVENTORY | `inventory@velora.local` | `DemoPass123!` |
-| FINANCE   | `finance@velora.local`   | `DemoPass123!` |
+| ADMIN     | `admin@velora.local`     | VeloraDemoPass2026! |
+| SALES     | `sales@velora.local`     | VeloraDemoPass2026!|
+| INVENTORY | `inventory@velora.local` | VeloraDemoPass2026! |
+| FINANCE   | `finance@velora.local`   | VeloraDemoPass2026! |
 
-The seed also creates `customer@velora.local` with the same password. Customer account screens are not part of the storefront preview yet.
+The seed also creates `customer@velora.local` with the same local seed password, which can sign in at `http://localhost:5173/login`. New customers can register with a 6-digit email verification code at `/register` or reset their password via `/forgot-password` and `/reset-password` (sent via Brevo when `BREVO_API_KEY` is configured, or logged to the server console in dev).
 
-> **Current scaffold status:** The storefront catalog and bag use local preview data. ERP department pages show preview layouts and sample rows. The backend currently mounts health, authentication, and staff-user routes; catalog, sales, inventory, and finance screens are not connected to live API data yet.
+> **Current scaffold status:** Customer authentication (`/login`, `/register`, `/forgot-password`, `/reset-password`) and ERP staff auth/users are wired to the live backend API. Storefront catalog, bag, and ERP department pages still use preview/mocked views unless wired to their endpoints.
 
 ## 🧪 Testing & Verification
 

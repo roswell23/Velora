@@ -14,7 +14,7 @@ export async function listUsersHandler(req, res, next) {
 
 export async function createUserHandler(req, res, next) {
   try {
-    const user = await usersService.createUser(req.body);
+    const user = await usersService.createUser(req.body, req.user.id);
     sendSuccess(res, 201, user);
   } catch (err) {
     next(err);
@@ -24,7 +24,7 @@ export async function createUserHandler(req, res, next) {
 export async function updateUserHandler(req, res, next) {
   try {
     const id = parseInt(req.params.id);
-    const user = await usersService.updateUser(id, req.body);
+    const user = await usersService.updateUser(id, req.body, req.user.id);
     sendSuccess(res, 200, user);
   } catch (err) {
     next(err);

@@ -1,5 +1,34 @@
 import * as authService from "./auth.service.js";
 import { sendSuccess } from "../../utils/response.js";
+import {
+  clearSessionCookies,
+  createCsrfToken,
+  CSRF_COOKIE_NAME,
+  readCookie,
+  setCsrfCookie,
+  setSessionCookies,
+} from "../../utils/sessionCookies.js";
+
+function sendAuthenticatedResponse(req, res, statusCode, result) {
+  const csrfToken = readCookie(req, CSRF_COOKIE_NAME) || createCsrfToken();
+  setSessionCookies(res, result.token, csrfToken);
+  return sendSuccess(res, statusCode, { user: result.user });
+}
+
+export function csrfHandler(req, res) {
+  const token = readCookie(req, CSRF_COOKIE_NAME) || createCsrfToken();
+  setCsrfCookie(res, token);
+  return sendSuccess(res, 200, { csrfToken: token });
+}
+
+export function sessionHandler(req, res) {
+  return sendSuccess(res, 200, { user: req.user });
+}
+
+export function logoutHandler(_req, res) {
+  clearSessionCookies(res);
+  return sendSuccess(res, 200, { message: "You have been signed out." });
+}
 
 export async function sendVerificationCodeHandler(req, res, next) {
   try {
@@ -13,7 +42,7 @@ export async function sendVerificationCodeHandler(req, res, next) {
 export async function registerHandler(req, res, next) {
   try {
     const result = await authService.register(req.body);
-    sendSuccess(res, 201, result);
+    sendAuthenticatedResponse(req, res, 201, result);
   } catch (err) {
     next(err);
   }
@@ -22,7 +51,7 @@ export async function registerHandler(req, res, next) {
 export async function loginHandler(req, res, next) {
   try {
     const result = await authService.loginCustomer(req.body);
-    sendSuccess(res, 200, result);
+    sendAuthenticatedResponse(req, res, 200, result);
   } catch (err) {
     next(err);
   }
@@ -31,7 +60,7 @@ export async function loginHandler(req, res, next) {
 export async function staffLoginHandler(req, res, next) {
   try {
     const result = await authService.loginStaff(req.body);
-    sendSuccess(res, 200, result);
+    sendAuthenticatedResponse(req, res, 200, result);
   } catch (err) {
     next(err);
   }

@@ -67,6 +67,7 @@ model User {
   passwordHash String   @db.VarChar(255)
   role         Role
   isActive     Boolean  @default(true)
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -294,6 +295,18 @@ model PasswordResetToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("password_reset_tokens")
+}
+
+// Persistent throttling state shared across restarts and app instances.
+model AuthAttempt {
+  id         Int      @id @default(autoincrement())
+  key        String   @unique @db.VarChar(255)
+  failures   Int      @default(0)
+  lockedUntil DateTime?
+  updatedAt  DateTime @updatedAt
+
+  @@index([lockedUntil])
+  @@map("auth_attempts")
 }
 
 // ---------------------------------------------------------------------------

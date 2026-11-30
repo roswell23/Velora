@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { csrfProtection } from "./middleware/csrf.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import categoriesRoutes from "./modules/categories/categories.routes.js";
@@ -13,6 +14,7 @@ import inventoryRoutes from "./modules/inventory/inventory.routes.js";
 import financeRoutes from "./modules/finance/finance.routes.js";
 import paymentsRoutes from "./modules/payments/payments.routes.js";
 import myRoutes from "./modules/my/my.routes.js";
+import { createPersistentIpLimiter } from "./modules/auth/loginLockout.js";
 
 const app = express();
 
@@ -24,7 +26,8 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
+app.use(csrfProtection);
 
 // Health check endpoint
 app.get("/api/health", (_req, res) => {
@@ -37,6 +40,13 @@ app.get("/api/health", (_req, res) => {
     },
   });
 });
+
+const apiLimiter = createPersistentIpLimiter({
+  kind: "api",
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+});
+app.use("/api", apiLimiter);
 
 // Routes
 app.use("/api/auth", authRoutes);

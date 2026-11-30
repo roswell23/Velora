@@ -8,28 +8,25 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("velora_admin_token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
     api
-      .get("/auth/me")
-      .then((res) => setUser(res.data))
-      .catch(() => localStorage.removeItem("velora_admin_token"))
+      .get("/auth/session")
+      .then((res) => setUser(res.data.user))
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   const login = async (email, password) => {
     const res = await api.post("/auth/staff-login", { email, password });
-    localStorage.setItem("velora_admin_token", res.data.token);
     setUser(res.data.user);
     return res.data.user;
   };
 
-  const logout = () => {
-    localStorage.removeItem("velora_admin_token");
-    setUser(null);
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout", {});
+    } finally {
+      setUser(null);
+    }
   };
 
   return (

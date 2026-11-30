@@ -21,7 +21,7 @@ export async function createOrderHandler(req, res, next) {
 
 export async function cancelOrderHandler(req, res, next) {
   try {
-    const order = await ordersService.cancelOrder(req.params.id);
+    const order = await ordersService.cancelOrder(req.params.id, req.user.id);
     sendSuccess(res, 200, order);
   } catch (err) {
     next(err);

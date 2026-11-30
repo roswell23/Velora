@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../../utils/prisma.js";
 import { paginationMeta, parsePagination } from "../../utils/response.js";
+import { writeAuditLog } from "../../utils/auditLog.js";
 
 function createServiceError(statusCode, code, message) {
   const err = new Error(message);
@@ -35,6 +36,14 @@ export async function recordStockIn(staffUserId, { productId, quantity, unitCost
         reason: reasonParts.join(" · ") || "Warehouse stock-in",
         performedById: staffUserId,
       },
+    });
+
+    await writeAuditLog(tx, {
+      actorId: staffUserId,
+      action: "STOCK_IN_RECORDED",
+      entityType: "StockMovement",
+      entityId: movement.id,
+      details: { productId, quantity },
     });
 
     return { product: updatedProduct, movement };

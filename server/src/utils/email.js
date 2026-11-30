@@ -16,7 +16,7 @@ function getSender() {
 
 async function sendBrevoEmail({ to, subject, htmlContent, devLabel, devValue }) {
   if (!env.BREVO_API_KEY) {
-    console.log(`[Email][Dev] ${devLabel} for ${to}: ${devValue}`);
+    console.info("[Email][Dev] Email delivery skipped; configure a test mail provider to inspect messages.");
     return;
   }
 

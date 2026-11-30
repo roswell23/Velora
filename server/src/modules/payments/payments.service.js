@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../../utils/prisma.js";
+import { writeAuditLog } from "../../utils/auditLog.js";
 
 function createPaymentError(statusCode, code, message) {
   const err = new Error(message);
@@ -42,6 +43,14 @@ export async function recordPayment(staffUserId, { orderId, amount, method, refe
       where: { id: order.id },
       data: { paymentStatus: "PAID" },
       select: { id: true, orderNumber: true, total: true, paymentStatus: true },
+    });
+
+    await writeAuditLog(tx, {
+      actorId: staffUserId,
+      action: "PAYMENT_RECORDED",
+      entityType: "Payment",
+      entityId: payment.id,
+      details: { orderId: order.id, method },
     });
 
     return { ...payment, order: updatedOrder };

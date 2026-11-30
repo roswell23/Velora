@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { api } from "../services/apiClient.js";
 
-const TOKEN_KEY = "velora_token";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -9,24 +8,16 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
     api
-      .get("/auth/me")
+      .get("/auth/session")
       .then((res) => {
-        if (res.data?.role === "CUSTOMER") {
-          setUser(res.data);
+        if (res.data.user?.role === "CUSTOMER") {
+          setUser(res.data.user);
         } else {
-          localStorage.removeItem(TOKEN_KEY);
+          setUser(null);
         }
       })
-      .catch(() => {
-        localStorage.removeItem(TOKEN_KEY);
-      })
+      .catch(() => setUser(null))
       .finally(() => {
         setLoading(false);
       });
@@ -34,7 +25,6 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     const res = await api.post("/auth/login", { email, password });
-    localStorage.setItem(TOKEN_KEY, res.data.token);
     setUser(res.data.user);
     return res.data.user;
   }
@@ -45,7 +35,6 @@ export function AuthProvider({ children }) {
 
   async function register(payload) {
     const res = await api.post("/auth/register", payload);
-    localStorage.setItem(TOKEN_KEY, res.data.token);
     setUser(res.data.user);
     return res.data.user;
   }
@@ -58,9 +47,12 @@ export function AuthProvider({ children }) {
     return api.post("/auth/reset-password", payload);
   }
 
-  function logout() {
-    localStorage.removeItem(TOKEN_KEY);
-    setUser(null);
+  async function logout() {
+    try {
+      await api.post("/auth/logout", {});
+    } finally {
+      setUser(null);
+    }
   }
 
   return (
