@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -147,6 +147,8 @@ function downloadCsv(filename, headers, rows) {
 export default function DepartmentDashboard({ department = "sales" }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedFilter = searchParams.get("filter");
   const page = DEPT_CONFIG[department] || DEPT_CONFIG.sales;
   const PageIcon = page.icon;
   const canManageProducts = user?.role === "ADMIN" || user?.role === "INVENTORY";
@@ -227,7 +229,12 @@ export default function DepartmentDashboard({ department = "sales" }) {
   useEffect(() => {
     setNotice("");
     setErrorBanner("");
-    setTableFilter("all");
+    if (department === "inventory" && requestedFilter === "low-stock") {
+      setInventoryTab("stock");
+      setTableFilter("low");
+    } else {
+      setTableFilter("all");
+    }
     setTableSearch("");
     setShowPreviewBanner(true);
     setStaffModalOpen(false);

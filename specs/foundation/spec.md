@@ -1,6 +1,6 @@
 # Spec: Foundation (Auth, Roles, Layout, Admin, Seed)
 
-Owner: Shared / Member 5 Status: Approved Version: 1.2
+Owner: Shared / Member 5 Status: Approved Version: 1.3
 
 ## 1. Purpose
 
@@ -58,14 +58,14 @@ Provide unified authentication (JWT, Argon2id), role-based access control (RBAC)
 ## 6. UI Pages and Behavior
 
 - **Customer Auth Pages (`client/customer`):**
-  - **Auth State & Token Convention:** Uses the existing `client/customer/src/services/apiClient.js` convention of storing the customer JWT in `localStorage` under `velora_token`. An `AuthProvider` / `useAuth` hook (`client/customer/src/hooks/useAuth.jsx`) exposes `user`, `loading`, `login`, `register`, and `logout`, hydrating `user` via `GET /api/auth/me` on mount when `velora_token` is present (clearing the token if invalid or if `role !== "CUSTOMER"`).
+  - **Auth State & Token Convention:** Stores the customer JWT in `localStorage` under `velora_customer_token`. The `AuthProvider` / `useAuth` hook (`client/customer/src/hooks/useAuth.jsx`) exposes `user`, `loading`, `login`, `register`, and `logout`, hydrating `user` via `GET /api/auth/session` on mount when the token is present (clearing it if invalid or if `role !== "CUSTOMER"`). The ERP portal stores its staff JWT under `velora_admin_token`.
   - **Sign In (`/login` — `LoginPage.jsx`):**
     - Luxury editorial styling matching the VÉLORA storefront (`#f7f6f2` paper, `#292c27` ink, `#8d7950` gold accents, Playfair Display + DM Sans), responsive across mobile and desktop.
     - Fields: `email` (required, valid email), `password` (required, with accessible show/hide toggle).
     - Client-side validation with accessible field errors (`aria-invalid`, `aria-describedby`) and form-level error alert (`role="alert"`), keeping backend Zod validation authoritative.
     - Disables submit button and shows loading state while `POST /api/auth/login` is in flight to prevent duplicate submissions.
     - Handles `400` (`VALIDATION_ERROR`), `401` (`INVALID_CREDENTIALS`), `403` (`ACCOUNT_DEACTIVATED`), `429` (`RATE_LIMITED`), and network errors.
-    - On success: stores `velora_token`, updates auth context, shows confirmation status (`role="status"`), and navigates to `/`.
+    - On success: stores `velora_customer_token`, updates auth context, shows confirmation status (`role="status"`), and navigates to `/`.
     - Links to `/register` and back to `/`.
   - **Sign Up (`/register` — `RegisterPage.jsx`):**
     - Matching VÉLORA luxury editorial styling and responsive layout.
@@ -74,7 +74,7 @@ Provide unified authentication (JWT, Argon2id), role-based access control (RBAC)
     - Client-side validation for usability; backend Zod validation remains authoritative (mapping `error.details` field issues when returned).
     - Disables submit button and shows loading state while requests are in flight to prevent duplicate submissions.
     - Handles `400` (`VALIDATION_ERROR`, `INVALID_OR_EXPIRED_CODE`), `409` (`EMAIL_EXISTS`), `429` (`RATE_LIMITED`), and network errors.
-    - On success: stores `velora_token`, updates auth context, shows confirmation status (`role="status"`), and navigates to `/`.
+    - On success: stores `velora_customer_token`, updates auth context, shows confirmation status (`role="status"`), and navigates to `/`.
     - Links to `/login` and back to `/`.
   - **Forgot / Reset Password (`/forgot-password`, `/reset-password`):**
     - `ForgotPasswordPage.jsx` (`/forgot-password`): Email field submitting to `POST /api/auth/forgot-password` (sends 6-digit code via Brevo for customers). Shows generic confirmation (`AUTH-06`) and links/navigates to `/reset-password`.
@@ -92,6 +92,7 @@ Provide unified authentication (JWT, Argon2id), role-based access control (RBAC)
 
 ## 7. Business Rules and Validations
 
+- Customer and staff authentication responses return a signed access token. Each portal persists its token in localStorage and sends it as a bearer token; logout and invalid-session responses remove it.
 - Public registration can NEVER grant any staff role (`ADMIN`, `SALES`, `INVENTORY`, `FINANCE`).
 - Staff logins must explicitly reject `CUSTOMER` role with 401 generic error.
 - Deactivated accounts (`isActive === false`) receive 403 Forbidden on staff login.

@@ -1,17 +1,14 @@
 import { verifyToken } from "../utils/jwt.js";
 import { sendError } from "../utils/response.js";
 import prisma from "../utils/prisma.js";
-import { readCookie, SESSION_COOKIE_NAME } from "../utils/sessionCookies.js";
 
 /**
- * Authenticates the request by validating a bearer JWT or session cookie.
+ * Authenticates the request by validating a bearer JWT.
  * Sets req.user = { id, email, role } on success.
  */
 export async function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
-  const token = authHeader?.startsWith("Bearer ")
-    ? authHeader.slice(7)
-    : readCookie(req, SESSION_COOKIE_NAME);
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!token) {
     return sendError(res, 401, "UNAUTHORIZED", "Authentication token required.");
   }
@@ -41,9 +38,7 @@ export async function authenticate(req, res, next) {
 /** Resolves a session when present, while treating signed-out visitors as anonymous. */
 export async function optionalAuthenticate(req, _res, next) {
   const authHeader = req.headers.authorization;
-  const token = authHeader?.startsWith("Bearer ")
-    ? authHeader.slice(7)
-    : readCookie(req, SESSION_COOKIE_NAME);
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
   if (!token) {
     req.user = null;
     return next();

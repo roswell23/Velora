@@ -1,9 +1,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api } from "../services/apiClient.js";
+import { useLocation, useNavigate } from "react-router-dom";
+import { api, AUTH_TOKEN_KEY } from "../services/apiClient.js";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -23,8 +26,20 @@ export function AuthProvider({ children }) {
       });
   }, []);
 
+  useEffect(() => {
+    function handleExpiredSession() {
+      setUser(null);
+      const from = `${location.pathname}${location.search}${location.hash}`;
+      navigate("/login", { replace: true, state: { from } });
+    }
+
+    window.addEventListener("velora:session-expired", handleExpiredSession);
+    return () => window.removeEventListener("velora:session-expired", handleExpiredSession);
+  }, [location.hash, location.pathname, location.search, navigate]);
+
   async function login(email, password) {
     const res = await api.post("/auth/login", { email, password });
+    localStorage.setItem(AUTH_TOKEN_KEY, res.data.token);
     setUser(res.data.user);
     return res.data.user;
   }
@@ -35,6 +50,7 @@ export function AuthProvider({ children }) {
 
   async function register(payload) {
     const res = await api.post("/auth/register", payload);
+    localStorage.setItem(AUTH_TOKEN_KEY, res.data.token);
     setUser(res.data.user);
     return res.data.user;
   }
@@ -51,6 +67,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post("/auth/logout", {});
     } finally {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
       setUser(null);
     }
   }

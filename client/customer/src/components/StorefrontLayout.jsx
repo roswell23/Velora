@@ -17,6 +17,25 @@ import { useBag } from "../hooks/useBag.jsx";
 import BottleArt from "./BottleArt.jsx";
 import { formatCents, formatPrice } from "../utils/formatMoney.js";
 
+const CUSTOMER_CARE_TOPICS = {
+  shipping: {
+    title: "Shipping & Delivery",
+    body: "Orders are carefully packed in protective atelier wrapping and dispatched within 1–2 business days. Cash on Delivery (COD) is available nationwide.",
+  },
+  returns: {
+    title: "Returns & Exchanges",
+    body: "Unopened fragrances in original sealed packaging may be returned or exchanged within 14 days of delivery. Contact our concierge with your order number.",
+  },
+  authenticity: {
+    title: "Authenticity Guarantee",
+    body: "Every bottle in the VÉLORA catalog is sourced directly from authorized distributors and inspected by our inventory team before fulfillment.",
+  },
+  faq: {
+    title: "Frequently Asked Questions",
+    body: "All orders are settled via Cash on Delivery upon arrival. You can track pending and fulfilled orders from your account or contact our team for scent guidance.",
+  },
+};
+
 export default function StorefrontLayout({
   children,
   searchValue,
@@ -29,6 +48,10 @@ export default function StorefrontLayout({
   const bagCloseRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [localSearch, setLocalSearch] = useState("");
+  const [careTopic, setCareTopic] = useState(null);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterError, setNewsletterError] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -72,7 +95,20 @@ export default function StorefrontLayout({
     }
 
     document.addEventListener("keydown", handleDialogKeys);
-    return () => {
+    function handleNewsletterSubmit(event) {
+    event.preventDefault();
+    const trimmed = newsletterEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setNewsletterStatus("");
+      setNewsletterError("Please enter a valid email address.");
+      return;
+    }
+    setNewsletterError("");
+    setNewsletterStatus(`Thank you — atelier notes will be sent to ${trimmed}.`);
+    setNewsletterEmail("");
+  }
+
+  return () => {
       document.removeEventListener("keydown", handleDialogKeys);
       document.body.style.overflow = previousOverflow;
       triggerEl?.focus();
@@ -97,6 +133,19 @@ export default function StorefrontLayout({
     }
     navigate(term ? `/catalog?search=${encodeURIComponent(term)}` : "/catalog");
     setMenuOpen(false);
+  }
+
+  function handleNewsletterSubmit(event) {
+    event.preventDefault();
+    const trimmed = newsletterEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setNewsletterStatus("");
+      setNewsletterError("Please enter a valid email address.");
+      return;
+    }
+    setNewsletterError("");
+    setNewsletterStatus(`Thank you — atelier notes will be sent to ${trimmed}.`);
+    setNewsletterEmail("");
   }
 
   return (
@@ -184,7 +233,9 @@ export default function StorefrontLayout({
               <div className="account-actions">
                 <span className="account-greeting" title={user.email}>
                   <User size={15} strokeWidth={1.5} />
-                  <span className="account-name">{user.name.split(" ")[0]}</span>
+                  <span className="account-name">
+                    {(user.name || user.email || "Account").split(" ")[0]}
+                  </span>
                 </span>
                 <button type="button" className="auth-header-action" onClick={logout}>
                   Sign out
@@ -213,11 +264,149 @@ export default function StorefrontLayout({
       {children}
 
       <footer className="store-footer">
-        <Link className="wordmark footer-mark" to="/">
-          VÉLORA<span>®</span>
-        </Link>
-        <small>© 2026 VÉLORA. A study in scent.</small>
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Link className="wordmark footer-mark" to="/">
+              VÉLORA<span>®</span>
+            </Link>
+            <p className="footer-positioning">
+              An atelier-inspired fragrance boutique curating authenticated luxury houses alongside
+              considered, small-batch compositions.
+            </p>
+          </div>
+
+          <nav className="footer-col" aria-label="Footer navigation">
+            <h2 className="footer-heading">Navigation</h2>
+            <ul className="footer-links">
+              <li>
+                <Link to="/catalog">Fragrances</Link>
+              </li>
+              <li>
+                <Link to="/#story">Our story</Link>
+              </li>
+              <li>
+                <Link to="/#ritual">The Vélora ritual</Link>
+              </li>
+            </ul>
+          </nav>
+
+          <div className="footer-col">
+            <h2 className="footer-heading">Customer Care</h2>
+            <ul className="footer-links">
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setCareTopic(CUSTOMER_CARE_TOPICS.shipping)}
+                >
+                  Shipping &amp; Delivery
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setCareTopic(CUSTOMER_CARE_TOPICS.returns)}
+                >
+                  Returns &amp; Exchanges
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setCareTopic(CUSTOMER_CARE_TOPICS.authenticity)}
+                >
+                  Authenticity Guarantee
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => setCareTopic(CUSTOMER_CARE_TOPICS.faq)}
+                >
+                  FAQ
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="footer-col footer-newsletter">
+            <h2 className="footer-heading">Receive notes from the atelier</h2>
+            <p className="footer-newsletter-copy">
+              Quiet dispatches on seasonal edits and newly bottled arrivals.
+            </p>
+            <form className="footer-newsletter-form" onSubmit={handleNewsletterSubmit} noValidate>
+              <label htmlFor="footer-newsletter-email" className="sr-only">
+                Email address for atelier notes
+              </label>
+              <input
+                id="footer-newsletter-email"
+                type="email"
+                value={newsletterEmail}
+                onChange={(event) => {
+                  setNewsletterEmail(event.target.value);
+                  if (newsletterError) setNewsletterError("");
+                }}
+                placeholder="you@example.com"
+                aria-invalid={Boolean(newsletterError)}
+              />
+              <button type="submit" aria-label="Subscribe to atelier notes">
+                <span>Join</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </button>
+            </form>
+            {newsletterError && (
+              <p className="footer-newsletter-error" role="alert">
+                {newsletterError}
+              </p>
+            )}
+            {newsletterStatus && (
+              <p className="footer-newsletter-status" role="status">
+                {newsletterStatus}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <small>© 2026 VÉLORA. A study in scent.</small>
+          <small>Authenticated Fragrances · Cash on Delivery</small>
+        </div>
       </footer>
+
+      {careTopic && (
+        <div
+          className="care-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setCareTopic(null);
+          }}
+        >
+          <div
+            className="care-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="care-modal-title"
+          >
+            <div className="care-modal-head">
+              <div>
+                <p className="eyebrow">CLIENT CONCIERGE</p>
+                <h2 id="care-modal-title">{careTopic.title}</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setCareTopic(null)}
+                aria-label="Close customer care details"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="care-modal-body">{careTopic.body}</p>
+          </div>
+        </div>
+      )}
 
       {bagOpen && (
         <div

@@ -62,7 +62,7 @@ VÉLORA is developed as a modular client-server system for the System Integratio
 - **Frontend:** React, Vite, Tailwind CSS, Lucide React, React Router
 - **Backend:** Node.js (ES modules), Express.js, Zod
 - **Database & ORM:** PostgreSQL (Neon), Prisma ORM
-- **Auth & Security:** HttpOnly cookie JWT sessions, CSRF protection, Argon2id, Helmet, allowlisted CORS, database-backed rate limits
+- **Auth & Security:** JWT bearer sessions with access tokens in frontend localStorage, Argon2id, Helmet, allowlisted CORS, database-backed rate limits
 - **Email:** Brevo (Transactional Email API)
 - **Testing:** Vitest, Supertest
 
@@ -215,10 +215,10 @@ The seed also creates `customer@velora.local` with the same password (`VeloraDem
 
 ### Session behavior
 
-- Successful customer or staff login sets an HttpOnly `velora_session` cookie. Frontend JavaScript cannot read the session token; API requests include cookies automatically.
+- Successful customer or staff login returns a JWT access token. The customer and admin frontends persist it under `velora_customer_token` and `velora_admin_token` in localStorage and send it as `Authorization: Bearer <token>` on API requests.
 - `GET /api/auth/session` returns `200` with the current user, or `user: null` when signed out. This is the normal session check used by both portals.
 - `GET /api/auth/me` is protected and returns `401` when no valid session is present. Seeing that response while signed out is expected; the portals use `/auth/session` so normal sign-out does not generate an unauthorized response.
-- After applying the session-related migrations or changing to cookie-based sessions, sign in again to create a fresh session.
+- Signing out removes the token from localStorage. Logging in again creates a fresh session token.
 
 > **Current scaffold status:** Customer authentication (`/login`, `/register`, `/forgot-password`, `/reset-password`) and ERP staff auth/users are wired to the live backend API. Storefront catalog, bag, and ERP department pages still use preview/mocked views unless wired to their endpoints.
 

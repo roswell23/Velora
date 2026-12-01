@@ -1,40 +1,28 @@
 // Shared API client for the customer storefront.
+export const AUTH_TOKEN_KEY = "velora_customer_token";
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
-let csrfToken = null;
-
-async function getCsrfToken() {
-  if (csrfToken) return csrfToken;
-
-  const response = await fetch(`${BASE_URL}/auth/csrf`, { credentials: "include" });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.data?.csrfToken) {
-    throw new Error("Unable to initialize a secure session.");
-  }
-  csrfToken = result.data.csrfToken;
-  return csrfToken;
-}
 
 async function request(method, path, body = null) {
   const headers = { "Content-Type": "application/json" };
-  const normalizedMethod = method.toUpperCase();
-  if (!["GET", "HEAD", "OPTIONS"].includes(normalizedMethod)) {
-    headers["X-CSRF-Token"] = await getCsrfToken();
-  }
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
 
-  const options = { method, headers, credentials: "include" };
+  const options = { method, headers };
   if (body) options.body = JSON.stringify(body);
 
   const res = await fetch(`${BASE_URL}${path}`, options);
   const data = await res.json().catch(() => ({}));
-
   if (!res.ok) {
     const err = new Error(data.error?.message || "Request failed.");
     err.code = data.error?.code;
     err.status = res.status;
     err.details = data.error?.details;
+    if (res.status === 401 || (res.status === 403 && err.code === "ACCOUNT_DEACTIVATED")) {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      if (!path.startsWith("/auth/")) window.dispatchEvent(new Event("velora:session-expired"));
+    }
     throw err;
   }
-  if (normalizedMethod === "POST" && path === "/auth/logout") csrfToken = null;
   return data;
 }
 

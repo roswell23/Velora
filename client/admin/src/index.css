@@ -2516,3 +2516,144 @@ td.table-primary {
     padding-left: 11px;
   }
 }
+
+/* ─── Operations Dashboard UI/UX Refactor ─── */
+.dashboard-heading {
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.dashboard-heading h1 {
+  margin: 5px 0 4px;
+  font-size: 30px;
+}
+.live-status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+  color: #4f6351;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.live-status-text i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5c8260;
+}
+
+.metric-grid {
+  gap: 12px;
+}
+.metric-card {
+  min-height: 108px;
+  padding: 15px 17px 14px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font: inherit;
+}
+.metric-card.is-interactive {
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.metric-card.is-interactive:hover {
+  border-color: #9e9d91;
+  background: #fdfcf9;
+}
+.metric-top {
+  min-height: 30px;
+  gap: 8px;
+}
+.metric-top > span:first-child {
+  white-space: nowrap;
+}
+.metric-card.is-warning .metric-icon {
+  background: #fbf3e8;
+  color: #b45309;
+}
+.metric-card.is-warning > strong {
+  color: #9a4a0c;
+}
+.metric-card.is-warning > p {
+  color: #9e6b43;
+}
+
+.dashboard-grid {
+  margin-top: 14px;
+  gap: 14px;
+}
+.chart-panel,
+.focus-panel {
+  padding: 18px 20px 0;
+}
+.focus-panel {
+  padding-bottom: 6px;
+}
+.focus-progress {
+  margin: 14px 0;
+}
+.focus-row {
+  min-height: 56px;
+  padding: 8px 6px;
+}
+.focus-row span {
+  white-space: normal;
+  line-height: 1.4;
+}
+.focus-row-icon.amber {
+  background: #fbf3e8;
+  color: #b45309;
+}
+
+.chart-svg-wrap {
+  height: 128px;
+  margin-top: 14px;
+}
+.chart-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.workspace-shortcuts {
+  margin-top: 16px;
+}
+.shortcut-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.shortcut-status-pill {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.shortcut-status-pill.is-warning {
+  background: #fbf3e8;
+  color: #b45309;
+}
+.shortcut-status-pill.is-sage {
+  background: #edf3ec;
+  color: #4f6b50;
+}
+.shortcut-status-pill.is-neutral {
+  background: #f2f0e9;
+  color: #686a62;
+}
+.shortcut-desc {
+  display: block;
+  margin-top: 2px;
+  color: #777970;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

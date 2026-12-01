@@ -23,8 +23,33 @@ import CheckoutPage from "./features/checkout/CheckoutPage.jsx";
 import { api } from "./services/apiClient.js";
 import { formatPrice } from "./utils/formatMoney.js";
 
+function selectBalancedEdit(items, limit = 4) {
+  if (items.length <= limit) return items;
+  const buckets = new Map();
+  for (const item of items) {
+    const key = item.family || "Fragrance";
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(item);
+  }
+  const result = [];
+  const queues = Array.from(buckets.values());
+  let round = 0;
+  while (result.length < limit) {
+    let addedInRound = false;
+    for (const queue of queues) {
+      if (queue[round] && result.length < limit) {
+        result.push(queue[round]);
+        addedInRound = true;
+      }
+    }
+    if (!addedInRound) break;
+    round += 1;
+  }
+  return result;
+}
+
 function StorefrontPage() {
-  const { addToBag, syncBagWithProducts } = useBag();
+  const { bag, addToBag, syncBagWithProducts } = useBag();
   const location = useLocation();
   const [fragrances, setFragrances] = useState([]);
   const [bestSellers, setBestSellers] = useState([]);
@@ -51,14 +76,18 @@ function StorefrontPage() {
     const term = search.trim().toLowerCase();
     const filtered = fragrances.filter((item) => {
       const matchesFamily = family === "All fragrances" || item.family === family;
+      const notesText = item.notes
+        ? `${item.notes.top} ${item.notes.heart} ${item.notes.base}`
+        : "";
       const matchesSearch =
-        !term || `${item.name} ${item.family} ${item.brand}`.toLowerCase().includes(term);
+        !term ||
+        `${item.name} ${item.family} ${item.brand} ${notesText}`.toLowerCase().includes(term);
       return matchesFamily && matchesSearch;
     });
-    if (sort === "price-low") return filtered.sort((a, b) => Number(a.price) - Number(b.price));
-    if (sort === "price-high") return filtered.sort((a, b) => Number(b.price) - Number(a.price));
+    if (sort === "price-low") return [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+    if (sort === "price-high") return [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
     if (sort === "best-sellers") {
-      return filtered
+      return [...filtered]
         .filter((item) => item.soldQuantity > 0)
         .sort((a, b) => b.soldQuantity - a.soldQuantity)
         .map((item, index) => ({ ...item, isBestSeller: index < 3 && item.soldQuantity > 0 }));
@@ -67,13 +96,33 @@ function StorefrontPage() {
   }, [fragrances, family, search, sort]);
 
   const isFiltered = family !== "All fragrances" || search.trim() !== "" || sort !== "curated";
-  const families = useMemo(
-    () => ["All fragrances", ...new Set(fragrances.map((item) => item.family))],
+  const familyFilters = useMemo(
+    () => [...new Set(fragrances.map((item) => item.family).filter(Boolean))],
     [fragrances]
   );
-  const familyFilters = ["Oriental", "Floral", "Woody"].filter((item) => families.includes(item));
-  const featuredFragrance = fragrances.find((item) => item.id === featuredId) || fragrances[0] || null;
-  const collectionPreview = visibleFragrances.slice(0, 3);
+  const editFragrances = useMemo(() => selectBalancedEdit(fragrances, 4), [fragrances]);
+  const featuredFragrance =
+    fragrances.find((item) => item.id === featuredId) || editFragrances[0] || fragrances[0] || null;
+  const featuredIndex = featuredFragrance
+    ? fragrances.findIndex((item) => item.id === featuredFragrance.id)
+    : -1;
+  const featuredBagQty = featuredFragrance
+    ? bag.find((item) => item.id === featuredFragrance.id)?.quantity || 0
+    : 0;
+  const featuredAtLimit =
+    featuredFragrance && featuredFragrance.stock > 0 && featuredBagQty >= featuredFragrance.stock;
+
+  const collectionPreview = useMemo(() => {
+    if (isFiltered) return visibleFragrances.slice(0, 3);
+    const usedIds = new Set([
+      ...editFragrances.map((item) => item.id),
+      ...bestSellers.map((item) => item.id),
+    ]);
+    const distinct = visibleFragrances.filter((item) => !usedIds.has(item.id));
+    if (distinct.length >= 3) return distinct.slice(0, 3);
+    const remainder = visibleFragrances.filter((item) => usedIds.has(item.id));
+    return [...distinct, ...remainder].slice(0, 3);
+  }, [isFiltered, visibleFragrances, editFragrances, bestSellers]);
 
   useEffect(() => {
     let ignore = false;
@@ -85,8 +134,9 @@ function StorefrontPage() {
       .then((response) => {
         if (ignore) return;
         const products = response.data.map(mapProduct);
+        const balanced = selectBalancedEdit(products, 4);
         setFragrances(products);
-        setFeaturedId(products[0]?.id ?? null);
+        setFeaturedId((current) => current ?? balanced[0]?.id ?? products[0]?.id ?? null);
         syncBagWithProducts(products);
       })
       .catch((error) => {
@@ -191,7 +241,7 @@ function StorefrontPage() {
               type="button"
               className="button button-dark hero-add-button"
               onClick={() => featuredFragrance && addToBag(featuredFragrance)}
-              disabled={!featuredFragrance || featuredFragrance.stock === 0}
+              disabled={!featuredFragrance || featuredFragrance.stock === 0 || featuredAtLimit}
             >
               {!featuredFragrance
                 ? catalogLoading
@@ -199,16 +249,20 @@ function StorefrontPage() {
                   : "Collection unavailable"
                 : featuredFragrance.stock === 0
                   ? "Out of stock"
-                  : "Add to bag"}
-              {featuredFragrance?.stock > 0 && <ShoppingBag size={15} />}
+                  : featuredAtLimit
+                    ? `Max in bag (${featuredBagQty})`
+                    : featuredBagQty > 0
+                      ? `Add another · ${featuredBagQty} in bag`
+                      : "Add to bag"}
+              {featuredFragrance?.stock > 0 && !featuredAtLimit && <ShoppingBag size={15} />}
             </button>
             <Link className="hero-collection-link" to="/catalog">
               Explore the collection <ArrowRight size={14} />
             </Link>
             <div className="hero-footnote">
               <span className="hero-index">
-                {featuredFragrance
-                  ? `0${fragrances.findIndex((item) => item.id === featuredId) + 1} / ${String(fragrances.length).padStart(2, "0")}`
+                {featuredFragrance && featuredIndex >= 0
+                  ? `${String(featuredIndex + 1).padStart(2, "0")} / ${String(fragrances.length).padStart(2, "0")}`
                   : "00 / 00"}
               </span>
               <span className="hero-line" />
@@ -253,12 +307,12 @@ function StorefrontPage() {
             <aside className="hero-fragrance-rail" aria-label="Choose a featured fragrance">
               <p className="eyebrow">THE EDIT</p>
               <div className="hero-fragrance-options">
-                {fragrances.slice(0, 4).map((fragrance, index) => (
+                {editFragrances.map((fragrance, index) => (
                   <button
                     key={fragrance.id}
                     type="button"
-                    className={`hero-fragrance-option ${featuredId === fragrance.id ? "is-selected" : ""}`}
-                    aria-pressed={featuredId === fragrance.id}
+                    className={`hero-fragrance-option ${featuredFragrance?.id === fragrance.id ? "is-selected" : ""}`}
+                    aria-pressed={featuredFragrance?.id === fragrance.id}
                     onClick={() => setFeaturedId(fragrance.id)}
                   >
                     <span className={`hero-mini-bottle ${fragrance.tone}`} aria-hidden="true">
@@ -463,8 +517,9 @@ function StorefrontPage() {
               hello and goodbye.
             </h2>
             <p>
-              We believe the most beautiful things do not announce themselves. They unfold. Each
-              Vélora composition is made to move with you, changing softly as the day becomes yours.
+              We believe the most beautiful things do not announce themselves. They unfold. VÉLORA
+              curates authenticated luxury houses alongside small-batch compositions made to move
+              with you as the day becomes yours.
             </p>
             <a href="#ritual" className="text-link">
               A note from our founders <ArrowRight size={15} />

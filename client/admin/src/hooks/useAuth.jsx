@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { api } from "../services/apiClient.js";
+import { api, AUTH_TOKEN_KEY } from "../services/apiClient.js";
 
 const AuthContext = createContext(null);
 
@@ -17,6 +17,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await api.post("/auth/staff-login", { email, password });
+    localStorage.setItem(AUTH_TOKEN_KEY, res.data.token);
     setUser(res.data.user);
     return res.data.user;
   };
@@ -25,6 +26,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post("/auth/logout", {});
     } finally {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
       setUser(null);
     }
   };

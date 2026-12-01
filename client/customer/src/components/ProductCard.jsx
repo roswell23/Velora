@@ -30,9 +30,26 @@ export default function ProductCard({ product, showBadge = true }) {
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <ProductImagePlaceholder name={product.name} tone={product.tone} />
+            <ProductImagePlaceholder
+              name={product.name}
+              brand={product.brand}
+              tone={product.tone}
+            />
           )}
         </Link>
+        {product.notes && (
+          <div className="product-notes-peek" aria-hidden="true">
+            <span>
+              <b>Top</b> {product.notes.top}
+            </span>
+            <span>
+              <b>Heart</b> {product.notes.heart}
+            </span>
+            <span>
+              <b>Base</b> {product.notes.base}
+            </span>
+          </div>
+        )}
         {product.isBestSeller ? (
           <span className="product-label">BEST SELLER</span>
         ) : (
@@ -49,7 +66,9 @@ export default function ProductCard({ product, showBadge = true }) {
         </button>
       </div>
       <div className="product-details">
-        <p className="product-family">{product.family}</p>
+        <p className="product-family">
+          {product.brand} · {product.family}
+        </p>
         <div className="product-meta">
           <h3>
             <Link to={`/product/${product.id}`} className="product-title-link">

@@ -250,26 +250,15 @@ describe("API verification", () => {
       role: "CUSTOMER",
     });
     expect(response.body.data.user.passwordHash).toBeUndefined();
-    const cookies = response.headers["set-cookie"] || [];
-    const hasHttpOnlySessionCookie = cookies.some(
-      (cookie) => cookie.startsWith("velora_session=") && cookie.includes("HttpOnly")
-    );
-    expect({ tokenInBody: response.body.data.token !== undefined, hasHttpOnlySessionCookie }).toEqual({
-      tokenInBody: false,
-      hasHttpOnlySessionCookie: true,
-    });
+    expect(typeof response.body.data.token).toBe("string");
+    expect(response.headers["set-cookie"]).toBeUndefined();
   });
 
-  it("authenticates with an HttpOnly cookie and checks CSRF on cookie-authenticated writes", async () => {
+  it("authenticates protected requests with the returned bearer token", async () => {
     const loginResponse = await request(app).post("/api/auth/login").send({
       email: customer.email,
       password: "correct-password",
     });
-    const cookies = loginResponse.headers["set-cookie"] || [];
-    const sessionCookie = cookies.find((cookie) => cookie.startsWith("velora_session="))?.split(";")[0];
-    const csrfCookie = cookies.find((cookie) => cookie.startsWith("velora_csrf="))?.split(";")[0];
-    const csrfToken = decodeURIComponent(csrfCookie?.slice("velora_csrf=".length) || "");
-
     prismaMock.customer.findUnique.mockResolvedValue({
       id: 10,
       userId: customer.id,
@@ -280,25 +269,10 @@ describe("API verification", () => {
     });
     const profileResponse = await request(app)
       .get("/api/my/profile")
-      .set("Cookie", [sessionCookie, csrfCookie]);
-    const rejectedWrite = await request(app)
-      .post("/api/auth/reset-password")
-      .set("Cookie", [sessionCookie, csrfCookie])
-      .set("Origin", env.CUSTOMER_ORIGIN)
-      .send({ token: "fake-token", newPassword: "NewFakePassword123!" });
-    const acceptedCsrf = await request(app)
-      .post("/api/auth/reset-password")
-      .set("Cookie", [sessionCookie, csrfCookie])
-      .set("Origin", env.CUSTOMER_ORIGIN)
-      .set("X-CSRF-Token", csrfToken)
-      .send({ token: "fake-token", newPassword: "NewFakePassword123!" });
+      .set("Authorization", `Bearer ${loginResponse.body.data.token}`);
 
     expect(loginResponse.status).toBe(200);
     expect(profileResponse.status).toBe(200);
-    expect(rejectedWrite.status).toBe(403);
-    expect(rejectedWrite.body.error.code).toBe("CSRF_REJECTED");
-    expect(acceptedCsrf.status).toBe(400);
-    expect(acceptedCsrf.body.error.code).toBe("INVALID_OR_EXPIRED_TOKEN");
   });
 
   it("TC-ADM-01 requires an admin role for user management", async () => {

@@ -1,6 +1,6 @@
 # Spec: E-Commerce B — Customer Account, Checkout & Orders
 
-Owner: Member 2 Status: Approved Version: 1.0
+Owner: Member 2 Status: Approved Version: 1.2
 
 ## 1. Purpose
 
@@ -54,6 +54,7 @@ Manage customer identity, profile information, authenticated checkout using Cash
   - Step 3: Payment Method card (fixed badge: "Cash on Delivery (COD)").
   - Order Summary sidebar showing product thumbnails, quantities, unit prices, and Total.
   - "Place Order" button with loading state.
+  - If a protected request returns an expired or revoked session, clear the signed-in customer state, hide checkout details, and send the customer to login with checkout as the return destination.
   - Redirects to Order Confirmation page with order number upon success.
 - **Orders List Page (`/orders`):**
   - Card/table list of past orders with status badges (`Pending`, `Fulfilled`, `Cancelled`).
@@ -65,6 +66,8 @@ Manage customer identity, profile information, authenticated checkout using Cash
 
 ## 7. Business Rules and Validations
 
+- Customer login and registration return a signed access token. The customer frontend persists it in localStorage and sends it in the `Authorization: Bearer <token>` header on authenticated API requests; logout and invalid-session responses clear it.
+
 - Frontend totals are never trusted; backend calculates:
   `lineTotal = quantity * Product.unitPrice`, `orderTotal = SUM(lineTotal)`.
 - If any ordered item has `stock < requestedQuantity`, transaction aborts with `400 Bad Request` (`INSUFFICIENT_STOCK`).
@@ -75,6 +78,8 @@ Manage customer identity, profile information, authenticated checkout using Cash
 
 - **Scenario:** Successful Checkout (Workflow 1 Step 1)
   - Given authenticated customer with 2 bottles of Santal Royale in cart, When submitting checkout, Then order is created with status `PENDING`, `paymentStatus = UNPAID`, `source = ONLINE`, and returns 201 [ECB-04, ECB-05, ECB-06].
+- **Scenario:** Session Expires During Checkout
+  - Given a customer whose checkout is open when their session expires, When a protected checkout request returns 401, Then customer details are hidden, the signed-in state is cleared, and the customer is redirected to login with checkout as the return destination.
 - **Scenario:** Insufficient Stock Rejection
   - Given product with stock = 1, When customer requests quantity = 2, Then order placement fails with 400 Bad Request and zero database mutations [ECB-04].
 - **Scenario:** Customer Order Cancellation

@@ -3,7 +3,6 @@ import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
-import { csrfProtection } from "./middleware/csrf.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import categoriesRoutes from "./modules/categories/categories.routes.js";
@@ -23,11 +22,9 @@ app.use(helmet());
 app.use(
   cors({
     origin: [env.CUSTOMER_ORIGIN, env.ADMIN_ORIGIN],
-    credentials: true,
   })
 );
 app.use(express.json({ limit: "1mb" }));
-app.use(csrfProtection);
 
 // Health check endpoint
 app.get("/api/health", (_req, res) => {

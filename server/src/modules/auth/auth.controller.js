@@ -1,24 +1,7 @@
 import * as authService from "./auth.service.js";
 import { sendSuccess } from "../../utils/response.js";
-import {
-  clearSessionCookies,
-  createCsrfToken,
-  CSRF_COOKIE_NAME,
-  readCookie,
-  setCsrfCookie,
-  setSessionCookies,
-} from "../../utils/sessionCookies.js";
-
-function sendAuthenticatedResponse(req, res, statusCode, result) {
-  const csrfToken = readCookie(req, CSRF_COOKIE_NAME) || createCsrfToken();
-  setSessionCookies(res, result.token, csrfToken);
-  return sendSuccess(res, statusCode, { user: result.user });
-}
-
-export function csrfHandler(req, res) {
-  const token = readCookie(req, CSRF_COOKIE_NAME) || createCsrfToken();
-  setCsrfCookie(res, token);
-  return sendSuccess(res, 200, { csrfToken: token });
+function sendAuthenticatedResponse(_req, res, statusCode, result) {
+  return sendSuccess(res, statusCode, { user: result.user, token: result.token });
 }
 
 export function sessionHandler(req, res) {
@@ -26,7 +9,6 @@ export function sessionHandler(req, res) {
 }
 
 export function logoutHandler(_req, res) {
-  clearSessionCookies(res);
   return sendSuccess(res, 200, { message: "You have been signed out." });
 }
 

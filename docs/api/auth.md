@@ -71,7 +71,8 @@ Verifies the 6-digit email verification code, creates a new customer account, an
       "name": "Jane Doe",
       "email": "jane@example.com",
       "role": "CUSTOMER"
-    }
+    },
+    "token": "<signed-access-token>"
   }
 }
 ```
@@ -110,7 +111,8 @@ Customer login endpoint. Strictly rejects non-CUSTOMER roles.
       "name": "Jane Doe",
       "email": "jane@example.com",
       "role": "CUSTOMER"
-    }
+    },
+    "token": "<signed-access-token>"
   }
 }
 ```
@@ -152,7 +154,8 @@ Staff login endpoint for ERP Portal. Rejects `CUSTOMER` role.
       "name": "Sarah Sales",
       "email": "sales@velora.local",
       "role": "SALES"
-    }
+    },
+    "token": "<signed-access-token>"
   }
 }
 ```
@@ -239,7 +242,7 @@ Resets password with either a valid single-use 6-digit customer code (`email` + 
 
 Returns the current authenticated user when a valid session is present. A signed-out visitor receives a normal anonymous response rather than an authorization error; expired, invalid, or revoked sessions are treated as signed out on this endpoint.
 
-- **Role:** Public session status; accepts the HttpOnly session cookie or a bearer token.
+- **Role:** Public session status; accepts a bearer token from the `Authorization` header.
 - **Response:** `200 OK` with `data.user` set to the authenticated identity or `null`.
 
 ```json

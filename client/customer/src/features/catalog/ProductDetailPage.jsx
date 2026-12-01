@@ -141,7 +141,11 @@ export default function ProductDetailPage() {
                     onError={() => setImageFailed(true)}
                   />
                 ) : (
-                  <ProductImagePlaceholder name={product.name} tone={product.tone} />
+                  <ProductImagePlaceholder
+                    name={product.name}
+                    brand={product.brand}
+                    tone={product.tone}
+                  />
                 )}
                 <span className="product-label">{product.family.toUpperCase()}</span>
                 <button
@@ -176,6 +180,23 @@ export default function ProductDetailPage() {
                   {product.description ||
                     `An intimate ${product.family.toLowerCase()} eau de parfum composed to unfold slowly on warm skin.`}
                 </p>
+
+                {product.notes && (
+                  <div className="product-detail-notes" aria-label="Olfactory notes">
+                    <div>
+                      <span>Top notes</span>
+                      <strong>{product.notes.top}</strong>
+                    </div>
+                    <div>
+                      <span>Heart notes</span>
+                      <strong>{product.notes.heart}</strong>
+                    </div>
+                    <div>
+                      <span>Base notes</span>
+                      <strong>{product.notes.base}</strong>
+                    </div>
+                  </div>
+                )}
 
                 <div className="product-detail-purchase">
                   {product.stock > 0 && maxAddable > 0 ? (

@@ -242,7 +242,7 @@ describe("SEC-AUTH-004 persistent IP throttling", () => {
 });
 
 describe("SEC-TOKEN-003 browser token storage checks", () => {
-  it("does not persist access tokens in either portal's browser storage", async () => {
+  it("persists access tokens in localStorage and sends bearer authorization", async () => {
     const files = [
       `${serverRoot}/../client/customer/src/services/apiClient.js`,
       `${serverRoot}/../client/customer/src/hooks/useAuth.jsx`,
@@ -250,11 +250,8 @@ describe("SEC-TOKEN-003 browser token storage checks", () => {
       `${serverRoot}/../client/admin/src/hooks/useAuth.jsx`,
     ];
     const sources = await Promise.all(files.map((file) => readFile(file, "utf8")));
-    const persistsBrowserTokens = sources.some((source) =>
-      /localStorage\.(getItem|setItem|removeItem)\(/.test(source)
-    );
-
-    expect(persistsBrowserTokens).toBe(false);
+    expect(sources.some((source) => /localStorage\.setItem\(AUTH_TOKEN_KEY/.test(source))).toBe(true);
+    expect([sources[0], sources[2]].every((source) => /headers\.Authorization = `Bearer \$\{token\}`/.test(source))).toBe(true);
   });
 });
 

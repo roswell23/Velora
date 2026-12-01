@@ -15,7 +15,6 @@ import {
   forgotPasswordHandler,
   resetPasswordHandler,
   getMeHandler,
-  csrfHandler,
   logoutHandler,
   sessionHandler,
 } from "./auth.controller.js";
@@ -55,7 +54,6 @@ const sensitiveAttemptLimiter = createPersistentIpLimiter({
 });
 
 // Public routes
-router.get("/csrf", csrfHandler);
 router.get("/session", optionalAuthenticate, sessionHandler);
 router.post("/logout", logoutHandler);
 router.post(
