@@ -64,7 +64,7 @@ export default function CatalogPage() {
       .get("/categories")
       .then((response) => {
         if (!ignore && Array.isArray(response.data)) {
-          setCategories(response.data);
+          setCategories(response.data.filter((category) => ["Male", "Female"].includes(category.name)));
         }
       })
       .catch(() => {});

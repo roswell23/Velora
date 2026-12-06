@@ -13,6 +13,7 @@
 
 import { PrismaClient, Role, OrderSource, OrderStatus, PaymentStatus } from "@prisma/client";
 import argon2 from "argon2";
+import { createHash } from "node:crypto";
 
 const prisma = new PrismaClient();
 
@@ -48,7 +49,7 @@ async function main() {
 
   const _admin = await prisma.user.upsert({
     where: { email: "admin@velora.local" },
-    update: {},
+    update: { passwordHash: adminHash },
     create: {
       name: "Arthur Admin",
       email: "admin@velora.local",
@@ -59,7 +60,7 @@ async function main() {
 
   const salesUser = await prisma.user.upsert({
     where: { email: "sales@velora.local" },
-    update: {},
+    update: { passwordHash: salesHash },
     create: {
       name: "Sarah Sales",
       email: "sales@velora.local",
@@ -70,7 +71,7 @@ async function main() {
 
   const inventoryUser = await prisma.user.upsert({
     where: { email: "inventory@velora.local" },
-    update: {},
+    update: { passwordHash: inventoryHash },
     create: {
       name: "Ian Inventory",
       email: "inventory@velora.local",
@@ -81,7 +82,7 @@ async function main() {
 
   const financeUser = await prisma.user.upsert({
     where: { email: "finance@velora.local" },
-    update: {},
+    update: { passwordHash: financeHash },
     create: {
       name: "Fiona Finance",
       email: "finance@velora.local",
@@ -89,6 +90,11 @@ async function main() {
       role: Role.FINANCE,
     },
   });
+
+  const staffLoginKeys = ["sales", "inventory", "finance"].map((email) =>
+    createHash("sha256").update(`login:${email}@velora.local`).digest("hex"),
+  );
+  await prisma.authAttempt.deleteMany({ where: { key: { in: staffLoginKeys } } });
 
   console.log("✅ Staff users seeded.");
 
@@ -194,34 +200,6 @@ async function main() {
   // ----------------------------------------------------------------
   // 4. Categories
   // ----------------------------------------------------------------
-  const woodyCategory = await prisma.category.upsert({
-    where: { name: "Woody" },
-    update: {},
-    create: {
-      name: "Woody",
-      description:
-        "Warm and grounding fragrances built on sandalwood, cedar, vetiver, and precious oud.",
-    },
-  });
-
-  const floralCategory = await prisma.category.upsert({
-    where: { name: "Floral" },
-    update: {},
-    create: {
-      name: "Floral",
-      description: "Romantic and luminous blends of rose, jasmine, peony, and orange blossom.",
-    },
-  });
-
-  const orientalCategory = await prisma.category.upsert({
-    where: { name: "Oriental" },
-    update: {},
-    create: {
-      name: "Oriental",
-      description: "Rich and seductive compositions of amber, vanilla, musk, and exotic spices.",
-    },
-  });
-
   const maleCategory = await prisma.category.upsert({
     where: { name: "Male" },
     update: {},
@@ -239,6 +217,16 @@ async function main() {
       description: "Perfumes curated for women, from soft florals to rich, luminous blends.",
     },
   });
+
+  const legacyCategories = await prisma.category.findMany({
+    where: { name: { in: ["Floral", "Oriental", "Woody"] } },
+    select: { id: true },
+  });
+  for (const category of legacyCategories) {
+    await prisma.category.deleteMany({
+      where: { id: category.id, products: { none: {} } },
+    });
+  }
 
   console.log("✅ Categories seeded.");
 

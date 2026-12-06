@@ -2,7 +2,7 @@
 
 ## 1. `GET /api/categories`
 
-List all fragrance categories.
+List all fragrance categories. The customer catalog currently uses `Male` and `Female` as its category filters.
 
 - **Role:** Public (Customer & Staff)
 
@@ -13,14 +13,14 @@ List all fragrance categories.
   "success": true,
   "data": [
     {
-      "id": 1,
-      "name": "Woody",
-      "description": "Warm and opulent cedar, sandalwood, and oud notes."
+      "id": 4,
+      "name": "Male",
+      "description": "Perfumes curated for men, from fresh and aromatic to deep and woody."
     },
     {
-      "id": 2,
-      "name": "Floral",
-      "description": "Romantic blends of rose, jasmine, and orange blossom."
+      "id": 5,
+      "name": "Female",
+      "description": "Perfumes curated for women, from soft florals to rich, luminous blends."
     }
   ]
 }
@@ -38,8 +38,8 @@ Create a category.
 
 ```json
 {
-  "name": "Oriental",
-  "description": "Rich vanilla, amber, and spice blends."
+  "name": "Unisex",
+  "description": "Perfumes curated for everyone."
 }
 ```
 
@@ -48,7 +48,7 @@ Create a category.
 ```json
 {
   "success": true,
-  "data": { "id": 3, "name": "Oriental", "description": "..." }
+  "data": { "id": 6, "name": "Unisex", "description": "..." }
 }
 ```
 
@@ -87,7 +87,7 @@ Search and filter products catalog.
       "reorderLevel": 5,
       "soldQuantity": 8,
       "stockStatus": "IN_STOCK",
-      "category": { "id": 1, "name": "Woody" }
+      "category": { "id": 4, "name": "Male" }
     }
   ],
   "meta": { "page": 1, "limit": 12, "total": 1, "totalPages": 1 }
@@ -129,7 +129,7 @@ Fetch single product details.
     "stock": 14,
     "reorderLevel": 5,
     "stockStatus": "IN_STOCK",
-    "category": { "id": 1, "name": "Woody" }
+    "category": { "id": 4, "name": "Male" }
   }
 }
 ```

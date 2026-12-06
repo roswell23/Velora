@@ -119,8 +119,9 @@ export async function register({ name, email, password, phone, address, verifica
  * AUTH-02: Authenticate a customer. Rejects staff roles.
  */
 export async function loginCustomer({ email, password }) {
+  const normalizedEmail = email.trim().toLowerCase();
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { email: normalizedEmail },
     select: { ...USER_SELECT, passwordHash: true },
   });
 
@@ -152,8 +153,9 @@ export async function loginCustomer({ email, password }) {
  * AUTH-03: Authenticate a staff member. Rejects CUSTOMER role and deactivated accounts.
  */
 export async function loginStaff({ email, password }) {
+  const normalizedEmail = email.trim().toLowerCase();
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { email: normalizedEmail },
     select: { ...USER_SELECT, passwordHash: true },
   });
 

@@ -50,16 +50,19 @@ export async function listProducts(query, publicOnly = false) {
       include: { category: { select: { id: true, name: true } } },
     }),
     prisma.product.count({ where }),
-    prisma.orderItem.groupBy({
-      by: ['productId'],
-      where: { order: { status: 'FULFILLED' } },
-      _sum: { quantity: true },
+    prisma.orderItem.findMany({
+      where: { order: { is: { status: 'FULFILLED' } } },
+      select: { productId: true, quantity: true },
     }),
   ]);
 
-  const soldByProductId = new Map(
-    sales.map((sale) => [sale.productId, sale._sum.quantity || 0])
-  );
+  const soldByProductId = new Map();
+  for (const sale of sales) {
+    soldByProductId.set(
+      sale.productId,
+      (soldByProductId.get(sale.productId) || 0) + sale.quantity
+    );
+  }
   const itemsWithSales = items.map((item) => ({
     ...item,
     soldQuantity: soldByProductId.get(item.id) || 0,
@@ -102,16 +105,25 @@ export async function listProducts(query, publicOnly = false) {
  * @param {number} [limit]
  */
 export async function listBestSellingProducts(limit = 4) {
-  const sales = await prisma.orderItem.groupBy({
-    by: ['productId'],
+  const orderItems = await prisma.orderItem.findMany({
     where: {
-      order: { status: 'FULFILLED' },
-      product: { isActive: true },
+      order: { is: { status: 'FULFILLED' } },
+      product: { is: { isActive: true } },
     },
-    _sum: { quantity: true },
-    orderBy: { _sum: { quantity: 'desc' } },
-    take: limit,
+    select: { productId: true, quantity: true },
   });
+
+  const unitsSoldByProductId = new Map();
+  for (const item of orderItems) {
+    unitsSoldByProductId.set(
+      item.productId,
+      (unitsSoldByProductId.get(item.productId) || 0) + item.quantity
+    );
+  }
+  const sales = [...unitsSoldByProductId.entries()]
+    .map(([productId, unitsSold]) => ({ productId, unitsSold }))
+    .sort((a, b) => b.unitsSold - a.unitsSold)
+    .slice(0, limit);
 
   if (sales.length === 0) return [];
 
@@ -123,7 +135,7 @@ export async function listBestSellingProducts(limit = 4) {
 
   return sales.flatMap((sale) => {
     const product = productsById.get(sale.productId);
-    return product ? [{ ...product, unitsSold: sale._sum.quantity }] : [];
+    return product ? [{ ...product, unitsSold: sale.unitsSold }] : [];
   });
 }
 

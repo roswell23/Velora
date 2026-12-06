@@ -9,3 +9,12 @@ export async function dashboardHandler(_req, res, next) {
     next(err);
   }
 }
+
+export async function activityHandler(req, res, next) {
+  try {
+    const activity = await financeService.getActivitySummary(req.query.range);
+    sendSuccess(res, 200, activity);
+  } catch (err) {
+    next(err);
+  }
+}

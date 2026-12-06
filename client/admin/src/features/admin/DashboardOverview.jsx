@@ -16,24 +16,6 @@ import {
 import { useAuth } from "../../hooks/useAuth.jsx";
 import { api } from "../../services/apiClient.js";
 
-const RANGE_DATA = {
-  "7d": {
-    points: [52, 68, 61, 79, 74, 88, 92],
-    axis: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
-  },
-  "30d": {
-    points: [
-      42, 58, 46, 74, 62, 88, 54, 68, 51, 80, 61, 92, 55, 71, 48, 65, 84, 57, 75, 96, 62, 78, 53,
-      69,
-    ],
-    axis: ["01 NOV", "08 NOV", "15 NOV", "22 NOV", "30 NOV"],
-  },
-  "90d": {
-    points: [36, 48, 55, 62, 58, 70, 66, 78, 74, 86, 82, 94],
-    axis: ["SEP", "OCT", "NOV", "TODAY"],
-  },
-};
-
 const WORKSPACES = [
   {
     key: "sales",
@@ -75,10 +57,11 @@ function buildChartGeometry(points, width = 460, height = 116) {
   const padBottom = 10;
   const plotW = width - padX * 2;
   const plotH = height - padTop - padBottom;
+  const maxValue = Math.max(...points, 0);
 
   const coords = points.map((val, index) => {
     const x = points.length > 1 ? padX + (index / (points.length - 1)) * plotW : padX + plotW / 2;
-    const y = padTop + ((100 - val) / 100) * plotH;
+    const y = padTop + (maxValue ? (1 - val / maxValue) * plotH : plotH);
     return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
   });
 
@@ -98,6 +81,7 @@ export default function DashboardOverview() {
 
   const [range, setRange] = useState("30d");
   const [products, setProducts] = useState([]);
+  const [activity, setActivity] = useState([]);
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -106,19 +90,23 @@ export default function DashboardOverview() {
     setLoading(true);
     setError("");
     try {
-      const requests = [api.get("/products?limit=100")];
+      const requests = [
+        api.get("/products?limit=100"),
+        api.get(`/finance/activity?range=${range}`),
+      ];
       if (user?.role === "ADMIN") {
         requests.push(api.get("/users?limit=100"));
       }
-      const [productsRes, usersRes] = await Promise.all(requests);
+      const [productsRes, activityRes, usersRes] = await Promise.all(requests);
       if (Array.isArray(productsRes?.data)) setProducts(productsRes.data);
+      if (Array.isArray(activityRes?.data)) setActivity(activityRes.data);
       if (Array.isArray(usersRes?.data)) setStaffList(usersRes.data);
     } catch (err) {
       setError(err.message || "Could not load dashboard summary.");
     } finally {
       setLoading(false);
     }
-  }, [user?.role]);
+  }, [range, user?.role]);
 
   useEffect(() => {
     loadSummary();
@@ -144,8 +132,24 @@ export default function DashboardOverview() {
   const progressRatio = products.length
     ? Math.round(((products.length - lowStockCount) / products.length) * 100)
     : 100;
-  const activeChart = RANGE_DATA[range] || RANGE_DATA["30d"];
-  const chartGeom = useMemo(() => buildChartGeometry(activeChart.points), [activeChart]);
+  const chartPoints = activity.map((day) => day.orders + day.payments);
+  const chartGeom = useMemo(() => buildChartGeometry(chartPoints), [activity]);
+  const tickCount = activity.length <= 7 ? activity.length : 5;
+  const tickIndexes = Array.from({ length: tickCount }, (_, index) =>
+    tickCount === 1 ? 0 : Math.round((index * (activity.length - 1)) / (tickCount - 1))
+  );
+  const axisLabels = tickIndexes.map((index) => {
+    const date = new Date(`${activity[index]?.date}T00:00:00Z`);
+    return new Intl.DateTimeFormat("en", {
+      day: "2-digit",
+      month: "short",
+      timeZone: "UTC",
+    })
+      .format(date)
+      .toUpperCase();
+  });
+  const orderActivityCount = activity.reduce((sum, day) => sum + day.orders, 0);
+  const paymentActivityCount = activity.reduce((sum, day) => sum + day.payments, 0);
   const visibleWorkspaces = WORKSPACES.filter((ws) => ws.roles.includes(user?.role));
 
   const canManageInventory = ["INVENTORY", "ADMIN"].includes(user?.role);
@@ -316,7 +320,7 @@ export default function DashboardOverview() {
           <div className="panel-heading">
             <div>
               <p className="panel-kicker">ACTIVITY SNAPSHOT</p>
-              <h2>Momentum, over time</h2>
+              <h2>Orders &amp; payments, over time</h2>
               <p className="panel-subtitle">Catalog &amp; team overview ({products.length} active SKUs)</p>
             </div>
             <select
@@ -330,7 +334,7 @@ export default function DashboardOverview() {
               <option value="90d">Last 90 days</option>
             </select>
           </div>
-          <div className="chart-area chart-svg-wrap" aria-label="Activity snapshot preview chart">
+          <div className="chart-area chart-svg-wrap" aria-label="Daily orders and payments chart">
             <svg
               viewBox="0 0 460 116"
               preserveAspectRatio="none"
@@ -367,22 +371,26 @@ export default function DashboardOverview() {
               )}
               {chartGeom.coords.map((pt, idx) => (
                 <circle
-                  key={`${range}-${idx}`}
+                  key={`${activity[idx]?.date}-${idx}`}
                   cx={pt.x}
                   cy={pt.y}
                   r={idx === chartGeom.coords.length - 1 ? 3.2 : 2}
                   fill={idx === chartGeom.coords.length - 1 ? "#292c27" : "#667d68"}
-                />
+                >
+                  <title>
+                    {activity[idx]?.date}: {activity[idx]?.orders} orders, {activity[idx]?.payments} payments
+                  </title>
+                </circle>
               ))}
             </svg>
           </div>
           <div className="chart-axis">
-            {activeChart.axis.map((tick) => (
-              <span key={tick}>{tick}</span>
+            {axisLabels.map((tick, index) => (
+              <span key={`${tick}-${index}`}>{tick}</span>
             ))}
           </div>
           <p className="preview-caption">
-            Activity cadence preview · Historical time-series metrics connect with Orders &amp; Payments
+            {loading ? "Loading shared activity…" : `${orderActivityCount} orders · ${paymentActivityCount} payments`}
           </p>
         </section>
 

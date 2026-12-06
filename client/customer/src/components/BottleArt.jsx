@@ -1,7 +1,4 @@
 const familyTone = {
-  Woody: "sand",
-  Floral: "rose",
-  Oriental: "amber",
   Citrus: "cream",
   Male: "amber",
   Female: "rose",

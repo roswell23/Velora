@@ -18,7 +18,7 @@ Deliver a responsive, luxury storefront experience for retail perfume customers:
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | ECA-01 | Home page showcases brand story, curated featured perfumes, and new arrivals.                                                                           | Must     |
 | ECA-02 | Catalog page displays active products with keyword search matching name or brand.                                                                       | Must     |
-| ECA-03 | Catalog allows filtering by fragrance category (Woody, Floral, Oriental, etc.) and price range.                                                         | Must     |
+| ECA-03 | Catalog allows filtering by customer category (Male or Female) and price range.                                                                         | Must     |
 | ECA-04 | Catalog supports sorting by price (ascending, descending) and date added (newest).                                                                      | Must     |
 | ECA-05 | Catalog supports paginated browsing with page indicator and total item count.                                                                           | Must     |
 | ECA-06 | Product detail page displays high-resolution image URL, perfume name, brand, description, volume (e.g. 100ml), retail price, and real-time stock badge. | Must     |
@@ -78,7 +78,7 @@ Deliver a responsive, luxury storefront experience for retail perfume customers:
 ## 8. Acceptance Criteria
 
 - **Scenario:** Catalog Filtering
-  - Given active products in Woody and Floral categories, When customer filters by "Woody", Then only Woody perfumes are rendered [ECA-02, ECA-03].
+  - Given active products in Male and Female categories, When customer filters by "Male", Then only Male perfumes are rendered [ECA-02, ECA-03].
 - **Scenario:** Low Stock Indicator
   - Given a perfume with `stock = 3` and `reorderLevel = 5`, When customer views product details, Then badge displays "Low Stock" [ECA-07].
 - **Scenario:** Out of Stock Prevention

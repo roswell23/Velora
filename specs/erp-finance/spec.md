@@ -25,6 +25,7 @@ Manage financial reconciliation for Cash on Delivery (COD) orders, record paymen
 | FIN-07 | Revenue summary aggregates collected payments grouped by day or by month across customizable date ranges.                                                                             | Must     |
 | FIN-08 | Inventory purchase cost is aggregated dynamically by summing `quantity * unitCost` from all `StockMovement` records where `type = 'STOCK_IN'`.                                        | Must     |
 | FIN-09 | Payments history view provides search by order number or reference number with pagination.                                                                                            | Must     |
+| FIN-10 | The shared ERP dashboard shows daily order and payment activity for a selectable 7, 30, or 90 day range, without exposing payment amounts to non-finance roles.                       | Must     |
 
 ## 4. Data Used
 
@@ -39,6 +40,7 @@ Manage financial reconciliation for Cash on Delivery (COD) orders, record paymen
 
 - `GET /api/finance/dashboard` — `FINANCE`, `ADMIN`; retrieves aggregated KPIs (Revenue, Receivables, Inventory Costs).
 - `GET /api/finance/revenue` — `FINANCE`, `ADMIN`; retrieves revenue grouped by day or month with parameters `startDate`, `endDate`, `groupBy`.
+- `GET /api/finance/activity?range=7d|30d|90d` — any staff role; returns daily order and payment event counts, without monetary values.
 - `POST /api/payments` — `FINANCE`, `ADMIN`; records COD payment collection for a fulfilled order.
 - `GET /api/payments` — `FINANCE`, `ADMIN`; lists and searches payment records with pagination.
 - `GET /api/payments/:id` — `FINANCE`, `ADMIN`; retrieves single payment receipt details.
@@ -87,6 +89,8 @@ Manage financial reconciliation for Cash on Delivery (COD) orders, record paymen
   - Given a newly recorded payment of $185.00, When querying `GET /api/finance/dashboard`, Then `totalRevenue` increases by $185.00 and `unpaidTotal` decreases accordingly [FIN-01, FIN-06].
 - **Scenario:** Restock Cost Visibility (Workflow 2 Step 3)
   - Given a stock-in of 20 units at $95.00 ($1,900.00 total), When querying Finance dashboard, Then `inventoryPurchaseCost` includes the $1,900.00 expenditure [FIN-01, FIN-08].
+- **Scenario:** Shared Dashboard Activity
+  - Given orders and payments recorded in the selected range, When any staff member loads the ERP dashboard, Then the chart shows daily order and payment event counts for the range without exposing payment amounts [FIN-10].
 
 ## 9. Test Cases
 
@@ -96,6 +100,7 @@ Manage financial reconciliation for Cash on Delivery (COD) orders, record paymen
 - `TC-FIN-04`: Record payment with mismatched amount -> 400 Bad Request (`AMOUNT_MISMATCH`).
 - `TC-FIN-05`: Non-finance staff attempts to record payment -> 403 Forbidden.
 - `TC-FIN-06`: Query finance dashboard -> Returns calculated totalRevenue, unpaidTotal, and inventoryPurchaseCost.
+- `TC-FIN-07`: Query shared activity as each staff role -> Returns daily order/payment counts for the selected range without payment amounts.
 
 ## 10. Dependencies on Other Modules
 

@@ -31,7 +31,7 @@ E-Commerce (Member 2) ──► ERP Sales (Member 3) ──► ERP Inventory (Me
 - **Presenter:** Member 2 (E-Commerce B) & Member 1 (E-Commerce A)
 - **Application:** E-Commerce Boutique (`http://localhost:5173`)
 - **Action:**
-  1. Member 1 navigates to the catalog, demonstrates filtering by "Woody", and opens "Santal Royale" (100ml, $185.00). Notes that stock shows "In Stock".
+  1. Member 1 navigates to the catalog, demonstrates filtering by "Male", and opens "Santal Royale" (100ml, $185.00). Notes that stock shows "In Stock".
   2. Member 1 adds 1 bottle to the shopping cart and opens the Cart slide-over showing subtotal $185.00.
   3. Member 2 logs in as demo customer `customer@velora.local` and proceeds to Checkout.
   4. Confirms delivery address snapshot, notes payment method is Cash on Delivery (COD), and clicks **"Place Order"**.

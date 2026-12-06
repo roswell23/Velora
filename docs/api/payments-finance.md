@@ -102,6 +102,25 @@ Aggregated financial overview metrics.
 
 _Note: `paidRevenue` sums confirmed `Payment.amount` records. `inventoryPurchaseCost` sums `quantity * unitCost` from `StockMovement` where `type = 'STOCK_IN'`; amounts are returned as decimal strings._
 
+## 3a. `GET /api/finance/activity`
+
+Daily order and payment event counts for the shared ERP Activity Snapshot. This endpoint returns event counts only and does not expose payment amounts.
+
+- **Role:** `ADMIN`, `SALES`, `INVENTORY`, `FINANCE`
+- **Query Parameters:** `range`: `7d` | `30d` | `90d` (default `30d`)
+
+### Response `200 OK`
+
+```json
+{
+  "success": true,
+  "data": [
+    { "date": "2026-12-05", "orders": 3, "payments": 1 },
+    { "date": "2026-12-06", "orders": 2, "payments": 2 }
+  ]
+}
+```
+
 ---
 
 ## 4. `GET /api/finance/revenue`
