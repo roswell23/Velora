@@ -10,6 +10,7 @@ import {
   updateCustomerSchema,
 } from "./customers.schemas.js";
 import {
+  getCustomerHandler,
   createCustomerHandler,
   listCustomersHandler,
   updateCustomerHandler,
@@ -20,6 +21,12 @@ const router = Router();
 router.use(authenticate);
 
 router.get("/", requireRole(...STAFF_ROLES), validateQuery(customerQuerySchema), listCustomersHandler);
+router.get(
+  "/:id",
+  requireRole(...STAFF_ROLES),
+  validateParams(customerIdParamSchema),
+  getCustomerHandler
+);
 router.post("/", requireRole(ROLES.ADMIN, ROLES.SALES), validate(createCustomerSchema), createCustomerHandler);
 router.put(
   "/:id",

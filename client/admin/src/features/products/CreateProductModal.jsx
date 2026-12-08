@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { api } from "../services/apiClient.js";
+import { api } from "../../services/apiClient.js";
 
 const EMPTY_FORM = {
   name: "",
@@ -10,12 +10,10 @@ const EMPTY_FORM = {
   imageUrl: "",
   size: "100ml",
   unitPrice: "",
-  stock: "0",
-  reorderLevel: "5",
   categoryId: "",
 };
 
-const STOCK_PRODUCT_IMAGES = [
+const PRODUCT_IMAGE_OPTIONS = [
   "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800",
   "https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800",
   "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800",
@@ -66,8 +64,6 @@ export default function CreateProductModal({ open, onClose, onCreated }) {
       const response = await api.post("/products", {
         ...form,
         unitPrice: Number(form.unitPrice),
-        stock: Number(form.stock),
-        reorderLevel: Number(form.reorderLevel),
         categoryId: Number(form.categoryId),
       });
       onCreated(response.data);
@@ -125,9 +121,9 @@ export default function CreateProductModal({ open, onClose, onCreated }) {
             </label>
           </div>
           <label>
-            <span>Choose a stock image</span>
-            <div className="stock-image-choices" role="group" aria-label="Stock product images">
-              {STOCK_PRODUCT_IMAGES.map((imageUrl, index) => (
+            <span>Choose an image</span>
+            <div className="stock-image-choices" role="group" aria-label="Product image options">
+              {PRODUCT_IMAGE_OPTIONS.map((imageUrl, index) => (
                 <button
                   className={form.imageUrl === imageUrl ? "stock-image-choice is-selected" : "stock-image-choice"}
                   key={imageUrl}
@@ -137,7 +133,7 @@ export default function CreateProductModal({ open, onClose, onCreated }) {
                     setImageFailed(false);
                   }}
                   aria-pressed={form.imageUrl === imageUrl}
-                  aria-label={`Choose stock perfume image ${index + 1}`}
+                  aria-label={`Choose perfume image ${index + 1}`}
                 >
                   <img src={imageUrl} alt="" />
                 </button>
@@ -168,16 +164,6 @@ export default function CreateProductModal({ open, onClose, onCreated }) {
             <label>
               <span>Selling price ($)</span>
               <input name="unitPrice" type="number" min="0.01" step="0.01" value={form.unitPrice} onChange={updateField} required />
-            </label>
-          </div>
-          <div className="erp-modal-row">
-            <label>
-              <span>Starting stock</span>
-              <input name="stock" type="number" min="0" step="1" value={form.stock} onChange={updateField} required />
-            </label>
-            <label>
-              <span>Reorder level</span>
-              <input name="reorderLevel" type="number" min="0" step="1" value={form.reorderLevel} onChange={updateField} required />
             </label>
           </div>
           <div className="erp-modal-actions">

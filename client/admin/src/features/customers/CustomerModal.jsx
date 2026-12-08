@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { UserPlus, X } from "lucide-react";
-import { api } from "../services/apiClient.js";
+import { api } from "../../services/apiClient.js";
 
 const INITIAL = { name: "", phone: "", email: "", address: "" };
 

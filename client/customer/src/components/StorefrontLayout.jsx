@@ -202,16 +202,24 @@ export default function StorefrontLayout({
           </form>
           {!authLoading &&
             (user ? (
-              <button
-                type="button"
-                className="mobile-nav-account"
-                onClick={() => {
-                  logout();
-                  setMenuOpen(false);
-                }}
-              >
-                Sign out
-              </button>
+              <>
+                <Link className="mobile-nav-account" to="/profile" onClick={() => setMenuOpen(false)}>
+                  My profile
+                </Link>
+                <Link className="mobile-nav-account" to="/orders" onClick={() => setMenuOpen(false)}>
+                  My orders
+                </Link>
+                <button
+                  type="button"
+                  className="mobile-nav-account"
+                  onClick={() => {
+                    logout();
+                    setMenuOpen(false);
+                  }}
+                >
+                  Sign out
+                </button>
+              </>
             ) : (
               <Link className="mobile-nav-account" to="/login" onClick={() => setMenuOpen(false)}>
                 Sign in
@@ -231,12 +239,13 @@ export default function StorefrontLayout({
           {!authLoading &&
             (user ? (
               <div className="account-actions">
-                <span className="account-greeting" title={user.email}>
+                <Link className="account-greeting" title={user.email} to="/profile" aria-label="Open your profile">
                   <User size={15} strokeWidth={1.5} />
                   <span className="account-name">
                     {(user.name || user.email || "Account").split(" ")[0]}
                   </span>
-                </span>
+                </Link>
+                <Link className="auth-header-action" to="/orders">My orders</Link>
                 <button type="button" className="auth-header-action" onClick={logout}>
                   Sign out
                 </button>

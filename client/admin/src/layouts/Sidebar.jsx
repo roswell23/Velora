@@ -8,7 +8,9 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  Package,
   Settings2,
+  UsersRound,
   X,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth.jsx";
@@ -19,6 +21,20 @@ const NAV_ITEMS = [
     short: "Dashboard",
     icon: LayoutDashboard,
     to: "/dashboard",
+    roles: ["ADMIN", "SALES", "INVENTORY", "FINANCE"],
+  },
+  {
+    label: "Customers",
+    short: "Customers",
+    icon: UsersRound,
+    to: "/customers",
+    roles: ["ADMIN", "SALES", "INVENTORY", "FINANCE"],
+  },
+  {
+    label: "Products",
+    short: "Products",
+    icon: Package,
+    to: "/products",
     roles: ["ADMIN", "SALES", "INVENTORY", "FINANCE"],
   },
   {

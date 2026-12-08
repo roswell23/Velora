@@ -72,6 +72,10 @@ export function AuthProvider({ children }) {
     }
   }
 
+  function updateUserName(name) {
+    setUser((current) => (current ? { ...current, name } : current));
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -83,6 +87,7 @@ export function AuthProvider({ children }) {
         forgotPassword,
         resetPassword,
         logout,
+        updateUserName,
       }}
     >
       {children}

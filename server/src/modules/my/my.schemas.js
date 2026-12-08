@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+export const updateCustomerProfileSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  phone: z.string().trim().min(7).max(30),
+  address: z.string().trim().max(500).optional().or(z.literal("")),
+});
+
+export const myOrdersQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+});
+
+export const myOrderIdParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
 const orderItemSchema = z.object({
   productId: z.number().int().positive(),
   quantity: z.number().int().positive().max(99),

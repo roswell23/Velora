@@ -20,6 +20,9 @@ import ResetPasswordPage from "./features/auth/ResetPasswordPage.jsx";
 import CatalogPage from "./features/catalog/CatalogPage.jsx";
 import ProductDetailPage from "./features/catalog/ProductDetailPage.jsx";
 import CheckoutPage from "./features/checkout/CheckoutPage.jsx";
+import ProfilePage from "./features/profile/ProfilePage.jsx";
+import OrdersPage from "./features/orders/OrdersPage.jsx";
+import OrderDetailPage from "./features/orders/OrderDetailPage.jsx";
 import { api } from "./services/apiClient.js";
 import { formatPrice } from "./utils/formatMoney.js";
 
@@ -568,6 +571,9 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders/:id" element={<OrderDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BagProvider>

@@ -10,6 +10,15 @@ export async function listCustomersHandler(req, res, next) {
   }
 }
 
+export async function getCustomerHandler(req, res, next) {
+  try {
+    const customer = await customersService.getCustomerById(Number(req.params.id));
+    sendSuccess(res, 200, customer);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function createCustomerHandler(req, res, next) {
   try {
     const customer = await customersService.createCustomer(req.body);

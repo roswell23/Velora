@@ -9,6 +9,7 @@ import DepartmentDashboard from "./features/admin/DepartmentDashboard.jsx";
 import SalesPage from "./features/sales/SalesPage.jsx";
 import InventoryPage from "./features/inventory/InventoryPage.jsx";
 import FinancePage from "./features/finance/FinancePage.jsx";
+import ProductsPage from "./features/products/ProductsPage.jsx";
 import { useAuth } from "./hooks/useAuth.jsx";
 
 function RoleLanding() {
@@ -57,6 +58,22 @@ export default function App() {
               }
             />
             <Route
+              path="customers/*"
+              element={
+                <ProtectedRoute allowedRoles={["ADMIN", "SALES", "INVENTORY", "FINANCE"]}>
+                  <DepartmentDashboard department="sales" focus="customers" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="products/*"
+              element={
+                <ProtectedRoute allowedRoles={["ADMIN", "SALES", "INVENTORY", "FINANCE"]}>
+                  <ProductsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="sales/*"
               element={
                 <ProtectedRoute allowedRoles={["SALES", "ADMIN"]}>
@@ -92,7 +109,7 @@ export default function App() {
               path="catalog/*"
               element={
                 <ProtectedRoute allowedRoles={["SALES", "INVENTORY", "FINANCE", "ADMIN"]}>
-                  <DepartmentDashboard department="catalog" />
+                  <ProductsPage />
                 </ProtectedRoute>
               }
             />

@@ -1,164 +1,156 @@
-# Demonstration Script: VÉLORA Workflows
+# VÉLORA Module-by-Module Demonstration Script
 
-**Course:** System Integration and Architecture Group Project  
-**Team Members & Roles:**
+**Course:** System Integration and Architecture Group Project
+**Tagline:** The Essence of Elegance.
+**Presenters:** Members 1–5, following their assigned module ownership below.
 
-- **Member 1:** E-Commerce A (Catalog, Product Details, Cart)
-- **Member 2:** E-Commerce B (Customer Auth, Checkout, Order Tracker)
-- **Member 3:** ERP Sales (Customer Records, Walk-in Orders, Order Monitoring)
-- **Member 4:** ERP Inventory & Warehouse (Catalog, Restock, Order Fulfillment)
-- **Member 5:** ERP Finance (Payment Reconciliation, Revenue Analytics, Admin)
+This script introduces each approved project module in sequence, then demonstrates the two cross-department workflows. The quoted lines are presenter talk tracks; the bullets are actions to perform on screen.
 
----
+## Demo setup
 
-## 1. Demo Setup & Initial State
+- Start the API at `http://localhost:5000`, customer storefront at `http://localhost:5173`, and ERP portal at `http://localhost:5174`.
+- Use the seeded demo database. Demo users are `customer@velora.local`, `sales@velora.local`, `inventory@velora.local`, `finance@velora.local`, and `admin@velora.local`; use the `DEMO_SEED_PASSWORD` configured for the seed run.
+- Keep one customer session and one ERP session available. For each ERP department handoff, sign out and sign in with that department’s account if the role menu needs to be shown.
+- Product names, stock, totals, and generated order numbers depend on the current database. Read the values shown on screen instead of memorizing sample numbers.
+- For Workflow 1, select an active product with at least one unit available. For Workflow 2, choose a product currently shown as low stock.
 
-- **Backend API:** Running on `http://localhost:5000`
-- **Customer Storefront:** Running on `http://localhost:5173`
-- **ERP Staff Portal:** Running on `http://localhost:5174`
-- **Database:** Seed data initialized with products (e.g. Santal Royale with 10 units, Fleur de Soie with 2 units low-stock).
+## Opening — System overview
 
----
+**Presenter:** Any member
+**Show:** Customer storefront and ERP portal, then the architecture/data-flow diagram in `docs/03-architecture.md` or `docs/04-screenshots-and-data-flow.md`.
 
-## 2. WORKFLOW 1: Online Order to Payment (Cross-Department Integration)
+> “VÉLORA is a perfume storefront and internal ERP portal backed by one API and one PostgreSQL database. Our modules share customers, products, orders, stock movements, and payments, so a change in one department is visible to the others.”
 
-```text
-E-Commerce (Member 2) ──► ERP Sales (Member 3) ──► ERP Inventory (Member 4) ──► E-Commerce (Member 2) ──► ERP Finance (Member 5)
-```
+## Module 1 — `auth`: Authentication and access control
 
-### Step 1: Customer Online Order Placement
+**Presenter:** Member 5 (shared foundation)
+**Show:** Customer and staff sign-in pages; role-specific ERP sidebar.
 
-- **Presenter:** Member 2 (E-Commerce B) & Member 1 (E-Commerce A)
-- **Application:** E-Commerce Boutique (`http://localhost:5173`)
-- **Action:**
-  1. Member 1 navigates to the catalog, demonstrates filtering by "Male", and opens "Santal Royale" (100ml, $185.00). Notes that stock shows "In Stock".
-  2. Member 1 adds 1 bottle to the shopping cart and opens the Cart slide-over showing subtotal $185.00.
-  3. Member 2 logs in as demo customer `customer@velora.local` and proceeds to Checkout.
-  4. Confirms delivery address snapshot, notes payment method is Cash on Delivery (COD), and clicks **"Place Order"**.
-- **System Verification:**
-  - Order confirmed: `VEL-2026-0010`.
-  - Backend creates order with `status = PENDING`, `paymentStatus = UNPAID`, `source = ONLINE`.
-  - Customer views order in Order History: tracker indicates `Pending`.
-- **Oral Defense Point (Member 2):**
-  _"The backend verified available stock inside a transaction and snapshotted the current unit price from the database rather than trusting the cart total sent by the browser."_
+- Sign in to the storefront as `customer@velora.local`, then sign in to the ERP as a staff user.
+- Point out that the customer and staff sessions use separate sign-in flows.
+- In the ERP, show that navigation changes with the signed-in staff role.
 
----
+> “The auth module handles customer and staff sign-in and issues a signed token. On protected requests, authentication middleware validates the token and attaches the current user to the request. Separate role middleware checks whether that user can access each API route, so permissions do not depend on which menu links are visible.”
 
-### Step 2: Sales Department Order Visibility
+## Module 2 — `users`: Admin staff management
 
-- **Presenter:** Member 3 (ERP Sales)
-- **Application:** ERP Portal (`http://localhost:5174`)
-- **Action:**
-  1. Logs into ERP portal with Sales credentials (`sales@velora.local`).
-  2. Navigates to **Sales > Orders**.
-  3. Filters by source `ONLINE` and status `PENDING`.
-  4. Identifies order `VEL-2026-0010` submitted by `Jane Doe` with total $185.00.
-  5. Opens order details modal displaying line items and delivery address.
-- **Oral Defense Point (Member 3):**
-  _"Both online boutique orders and internal orders appear in our centralized order register in real time because all departments read from the same PostgreSQL database."_
+**Presenter:** Member 5 (shared foundation)
+**Show:** Admin → Users.
 
----
+- Sign in as `admin@velora.local`, open the staff user table, and demonstrate search and role/status visibility.
+- Show the create or edit staff form. Avoid deactivating the account currently being used for the demo.
 
-### Step 3: Inventory Fulfillment & Stock Deduction
+> “The users module is restricted to Admin. It manages staff accounts and their roles and active status; deactivated staff cannot sign in.”
 
-- **Presenter:** Member 4 (ERP Inventory)
-- **Application:** ERP Portal (`http://localhost:5174`)
-- **Action:**
-  1. Logs in with Inventory credentials (`inventory@velora.local`).
-  2. Navigates to **Inventory > Orders to Fulfill**.
-  3. Locates order `VEL-2026-0010` and reviews required stock for Santal Royale.
-  4. Clicks **"Fulfill Order"**.
-- **System Verification:**
-  - Order status transitions to `FULFILLED`.
-  - Stock for Santal Royale decrements from 10 to 9.
-  - An immutable `SALE` movement row (-1) is recorded in `StockMovement`.
-- **Oral Defense Point (Member 4):**
-  _"Fulfillment executes inside an atomic `prisma.$transaction`. If stock had been depleted between order placement and fulfillment, the transaction would roll back completely without deducting partial items."_
+## Module 3 — `customers`: Customer records for Sales
 
----
+**Presenter:** Member 3 (ERP Sales)
+**Show:** Sales → Customers.
 
-### Step 4: Customer Order Tracker Reflection
+- Sign in as `sales@velora.local`, search for a customer, and open the customer record.
+- Click the customer’s name to open their full profile. Show their phone, email, address, online or walk-in status, order count, and registration date.
 
-- **Presenter:** Member 2 (E-Commerce B)
-- **Application:** E-Commerce Boutique (`http://localhost:5173`)
-- **Action:**
-  1. Refreshes the customer Order Details page for `VEL-2026-0010`.
-  2. Order progression tracker automatically advances to **"Fulfilled"** with fulfillment timestamp.
-- **Oral Defense Point (Member 2):**
-  _"Customer order tracking reflects the exact state updated by the warehouse staff, demonstrating bidirectional customer-to-enterprise integration."_
+> “The customers module gives Sales a shared customer register. Online customer accounts and walk-in customer records can be associated with orders in the same system.”
 
----
+## Module 4 — `categories`: Product category management
 
-### Step 5: Finance COD Collection & Revenue Update
+**Presenter:** Member 4 (ERP Inventory)
+**Show:** The category dropdown in the ERP create/edit product form.
 
-- **Presenter:** Member 5 (ERP Finance)
-- **Application:** ERP Portal (`http://localhost:5174`)
-- **Action:**
-  1. Logs into ERP portal with Finance credentials (`finance@velora.local`).
-  2. Navigates to **Finance > Orders Awaiting Payment**.
-  3. Locates fulfilled order `VEL-2026-0010` (Total: $185.00, Payment: UNPAID).
-  4. Clicks **"Record Payment"**, selects `CASH` (COD received from courier), enters reference `REC-2026-1044`, and submits.
-  5. Navigates to **Finance Dashboard**.
-- **System Verification:**
-  - Order `paymentStatus` transitions to `PAID`.
-  - Finance dashboard Total Revenue increases by $185.00.
-  - Unpaid receivables decrease by $185.00.
-- **Oral Defense Point (Member 5):**
-  _"In accordance with strict financial accounting principles, revenue is recognized only upon verified payment collection, excluding pending or unpaid orders from revenue figures."_
+- Open the ERP product form and show the category options loaded from the shared categories endpoint.
+- Point out the selected product category when viewing an existing product.
 
----
+> “The categories module provides the classification used to organize products. The storefront and ERP read the same category and product records, keeping browsing and internal product management aligned.”
 
-## 3. WORKFLOW 2: Restock and Cost Visibility (Inventory → E-Commerce, Sales, Finance)
+## Module 5 — `products`: Catalog and product records
 
-```text
-ERP Inventory (Member 4) ──► E-Commerce (Member 1) & ERP Sales (Member 3) ──► ERP Finance (Member 5)
-```
+**Presenter:** Member 1 (storefront) and Member 4 (ERP product management)
+**Show:** Storefront collection/product detail, then ERP product list and product form if available.
 
-### Step 1: Low-Stock Detection
+- In the storefront, search, filter, sort, and open a product detail. Point out price and stock.
+- In the ERP, show the corresponding product record and its management controls.
+- Add an available product to the browser bag and show the quantity limit and subtotal.
 
-- **Presenter:** Member 4 (ERP Inventory)
-- **Application:** ERP Portal (`http://localhost:5174`)
-- **Action:**
-  1. Opens **Inventory > Low Stock** alert view.
-  2. Shows perfume "Fleur de Soie" flagged with an amber badge: `Current Stock: 2` (Reorder Level: 5).
+> “The products module is the shared catalog source. Customers read active product information in the store, while authorized staff manage product data in the ERP. The bag is browser-stored; checkout rechecks stock and price on the server.”
 
----
+## Module 6 — `orders`: ERP order register and walk-in order creation
 
-### Step 2: Restock Transaction Execution
+**Presenter:** Member 3 (ERP Sales)
+**Show:** Sales → Orders and the walk-in order form.
 
-- **Presenter:** Member 4 (ERP Inventory)
-- **Application:** ERP Portal (`http://localhost:5174`)
-- **Action:**
-  1. Clicks **"Stock In"** for Fleur de Soie.
-  2. Inputs: Quantity = `20`, Unit Procurement Cost = `$85.00`, Supplier = `Grasse Atelier Distillers`.
-  3. Clicks **"Confirm Restock"**.
-- **System Verification:**
-  - Stock increases from 2 to 22.
-  - Product drops off the low-stock alert list.
-  - A `STOCK_IN` record (+20 units, $85.00 unit cost) is committed to `StockMovement`.
-- **Oral Defense Point (Member 4):**
-  _"Restocking is an atomic operation that both updates current physical balance and writes an immutable audit record with procurement cost."_
+- Find the online order using its order number, source, or status. Open the details and show its customer, items, and total.
+- Open the walk-in order form. Demonstrate choosing a customer and available products; close without submitting if avoiding an extra order.
 
----
+> “The orders module gives staff a shared order register for online and internal sales. Sales can see customer checkout orders and create walk-in orders against current product records.”
 
-### Step 3: E-Commerce & Sales Stock Visibility
+## Module 7 — `my`: Customer profile and own orders
 
-- **Presenter:** Member 1 (E-Commerce A) & Member 3 (ERP Sales)
-- **Application:** E-Commerce Boutique & ERP Sales
-- **Action:**
-  1. Member 1 opens Fleur de Soie on the storefront: badge immediately updates from "Only 2 bottles remaining" to "In Stock", and full quantities can be added to the bag.
-  2. Member 3 opens Walk-in Order builder in ERP Sales: product selector now shows 22 units available for in-store walk-in clients.
-- **Oral Defense Point (Member 1 & 3):**
-  _"The storefront and sales POS do not maintain isolated inventory caches; stock availability is read directly from the shared database."_
+**Presenter:** Member 2 (E-Commerce B)
+**Show:** Customer profile, checkout, order history, and order detail/tracker.
 
----
+- As the demo customer, continue to checkout and show the saved profile contact and delivery details prefilled from the customer account.
+- Continue from the bag to checkout, confirm delivery information and Cash on Delivery, and place the order.
+- Read the generated order number, then show it in order history and open its tracker.
 
-### Step 4: Finance Purchase Expenditure Update
+> “The `my` module provides customer-only profile and order actions. It limits each customer to their own information. Checkout recalculates price and validates stock in a transaction, then creates a pending, unpaid online order.”
 
-- **Presenter:** Member 5 (ERP Finance)
-- **Application:** ERP Portal (`http://localhost:5174`)
-- **Action:**
-  1. Refreshes **Finance Dashboard**.
-  2. Points to **Inventory Purchase Cost** metric: expenditure has increased by $1,700.00 (`20 units * $85.00`).
-- **Oral Defense Point (Member 5):**
-  _"Finance monitors total inventory acquisition costs dynamically aggregated from historical `STOCK_IN` movement logs."_
+## Module 8 — `inventory`: Stock, movements, and fulfillment
+
+**Presenter:** Member 4 (ERP Inventory)
+**Show:** Low-stock view, Stock In, movement history, and orders to fulfill.
+
+- Sign in as `inventory@velora.local` and show a low-stock product with its current stock and reorder level.
+- For Workflow 2, stock in a quantity with unit cost, confirm, and show the updated balance and movement record.
+- Find the pending online order and fulfill it, choosing an order whose items are available.
+- Show the fulfilled state and `SALE` stock movement.
+
+> “The inventory module records stock-in and fulfillment activity alongside the balance. These changes are transactional and produce stock movement history. A fulfillment updates the same order the customer and Sales can see.”
+
+## Module 9 — `payments`: Payment collection records
+
+**Presenter:** Member 5 (ERP Finance)
+**Show:** Finance → Orders Awaiting Payment and payment history.
+
+- Sign in as `finance@velora.local` and locate the fulfilled unpaid order from this demo.
+- Record the collected COD payment for the exact order total, choose the method, and optionally enter a reference.
+- Show the saved payment record and the order’s paid state.
+
+> “The payments module records a collection only for a fulfilled, unpaid order, and the amount must equal the order total. The payment record and paid status are saved together.”
+
+## Module 10 — `finance`: Revenue and cost reporting
+
+**Presenter:** Member 5 (ERP Finance)
+**Show:** Finance dashboard and revenue/payment views.
+
+- Show total revenue, unpaid receivables, and inventory purchase cost.
+- After Module 9, refresh and point out how the recorded payment affects revenue and receivables.
+- After a Workflow 2 restock, point out how stock-in unit costs contribute to purchase cost.
+
+> “The finance module summarizes confirmed collections and procurement costs from shared payment and stock movement records. Revenue includes settled payments; restock cost is aggregated from stock-in activity.”
+
+## End-to-end workflow 1 — Online order to payment
+
+This is the live sequence connecting the storefront, customer account/order, Sales order, inventory, payment, and finance modules. If those steps were already performed during module introductions, revisit the resulting screens instead of creating another order.
+
+1. **Customer / Member 2:** Place a COD order and note the generated order number and pending status.
+2. **Sales / Member 3:** Find that order in the ERP order list and show its customer and items.
+3. **Inventory / Member 4:** Fulfill it. Show the stock deduction and `SALE` movement.
+4. **Customer / Member 2:** Refresh the order detail and show the fulfilled status.
+5. **Finance / Member 5:** Record the COD payment and show the paid status and updated revenue.
+
+> “This workflow shares one order across customer service, Sales, Inventory, and Finance. Each team sees the state written by the previous step, with stock and payment changes recorded against the same order.”
+
+## End-to-end workflow 2 — Restock and cost visibility
+
+1. **Inventory / Member 4:** Identify a low-stock product, record a stock-in with quantity and unit cost, and show the updated balance and movement.
+2. **E-Commerce / Member 1:** Refresh the catalog/product detail and show the new available stock.
+3. **Sales / Member 3:** Open the walk-in order form and show the same updated stock availability.
+4. **Finance / Member 5:** Refresh the dashboard and show the updated inventory purchase cost.
+
+> “A single restock updates the shared stock balance and records its purchase cost. The storefront, Sales, and Finance then read that shared data for their own work.”
+
+## Closing
+
+**Presenter:** Any member
+
+> “VÉLORA brings the storefront and three ERP departments together through a shared API and database. We demonstrated customer ordering, Sales visibility, warehouse stock operations, and financial reconciliation as connected parts of one system.”

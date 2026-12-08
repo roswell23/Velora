@@ -153,8 +153,9 @@ export default function DashboardOverview() {
   const visibleWorkspaces = WORKSPACES.filter((ws) => ws.roles.includes(user?.role));
 
   const canManageInventory = ["INVENTORY", "ADMIN"].includes(user?.role);
-  const inventoryPath = canManageInventory ? "/inventory" : "/catalog";
-  const lowStockPath = canManageInventory ? "/inventory?filter=low-stock" : "/catalog";
+  const productsPath = "/products";
+  const inventoryPath = canManageInventory ? "/inventory" : "/products";
+  const lowStockPath = canManageInventory ? "/inventory?filter=low-stock" : "/products";
 
   const metrics = [
     {
@@ -162,7 +163,7 @@ export default function DashboardOverview() {
       value: loading && products.length === 0 ? "…" : String(products.length),
       change: "In the shared catalog",
       icon: Package,
-      to: inventoryPath,
+      to: productsPath,
       isWarning: false,
     },
     {
@@ -195,7 +196,7 @@ export default function DashboardOverview() {
           value: `${progressRatio}%`,
           change: "Above reorder threshold",
           icon: Sparkles,
-          to: "/catalog",
+          to: "/products",
           isWarning: false,
         },
   ];

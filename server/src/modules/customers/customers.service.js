@@ -31,6 +31,22 @@ export async function listCustomers(query) {
   return { items, meta: paginationMeta(page, limit, total) };
 }
 
+export async function getCustomerById(id) {
+  const customer = await prisma.customer.findUnique({
+    where: { id },
+    include: { _count: { select: { orders: true } } },
+  });
+
+  if (!customer) {
+    const err = new Error("Customer not found.");
+    err.statusCode = 404;
+    err.code = "NOT_FOUND";
+    throw err;
+  }
+
+  return customer;
+}
+
 export async function createCustomer(data) {
   return prisma.customer.create({
     data: {

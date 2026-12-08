@@ -1,10 +1,10 @@
 # Spec: ERP Inventory & Warehouse
 
-Owner: Member 4 Status: Approved Version: 1.2
+Owner: Member 4 Status: Approved Version: 1.3
 
 ## 1. Purpose
 
-Manage product items and olfactory categories, handle supplier restocking (stock-in), perform auditable stock adjustments, inspect low-stock alerts, track immutable stock movement logs, and fulfill orders with atomic transactional stock deductions.
+Manage product details and olfactory categories in the Products page, then handle supplier restocking, auditable stock adjustments, low-stock alerts, immutable stock movement logs, and atomic order fulfillment in Inventory. Both pages share the same products and database records.
 
 ## 2. Roles and Permissions
 
@@ -55,17 +55,17 @@ Manage product items and olfactory categories, handle supplier restocking (stock
 
 ## 6. UI Pages and Behavior
 
-- **Inventory Dashboard (`/admin/inventory`):**
+- **Inventory Dashboard (`/inventory`):**
   - KPI Stat Cards: Total Products, Low Stock Count, Orders Awaiting Fulfillment.
-  - Quick action shortcuts: Restock and New Product.
-- **Product & Category Management (`/admin/inventory/products`):**
-  - Data table of products: SKU, Name, Category, Size, Price, Current Stock, Status (`Active` / `Inactive`).
-  - Search by name/SKU, category filter dropdown.
-  - "New Product" modal with image preview, automatically generated category-prefixed SKU, price, and initial stock.
-  - "Edit Product" modal with active/inactive toggle.
-- **Low-Stock & Reorder Page (`/admin/inventory/low-stock`):**
-  - Table of products where `stock <= reorderLevel`.
-  - Amber warning badges with quick "Stock In" action button.
+  - Quick action shortcut: Add stock.
+- **Products Page (`/products`):**
+  - Separate catalog table for product details: Name, Brand, SKU, Category, Size, Price, and Storefront Availability.
+  - Search by name, brand, SKU, or category.
+  - "New Product" modal creates catalog records with zero starting stock; inventory receives stock through stock-in.
+  - "Edit Product" modal updates catalog details, storefront availability, and low-stock alert threshold.
+- **Inventory Stock View (`/inventory`):**
+  - Separate stock table with on-hand quantities, reorder thresholds, stock status, and restock actions.
+  - Pending fulfillment and stock movement views stay under Inventory.
 - **Restock Modal:**
   - Product selector, Quantity to add, Unit Procurement Cost, Supplier text, Notes.
 - **Stock Movement Log (`/admin/inventory/movements`):**

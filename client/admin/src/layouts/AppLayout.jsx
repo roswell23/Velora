@@ -9,9 +9,10 @@ const pageNames = {
   dashboard: "Dashboard",
   sales: "Sales",
   inventory: "Inventory",
+  products: "Products",
   finance: "Finance",
   admin: "Administration",
-  catalog: "Product Catalog",
+  catalog: "Products",
 };
 
 const QUICK_DESTINATIONS = [
@@ -46,10 +47,10 @@ const QUICK_DESTINATIONS = [
     roles: ["ADMIN"],
   },
   {
-    label: "Shared product catalog",
-    meta: "Browse active fragrances & pricing",
-    to: "/catalog",
-    roles: ["SALES", "FINANCE"],
+    label: "Products",
+    meta: "Fragrance details, categories & pricing",
+    to: "/products",
+    roles: ["SALES", "INVENTORY", "FINANCE", "ADMIN"],
   },
 ];
 
@@ -252,7 +253,7 @@ export default function AppLayout() {
                         onClick={() => {
                           setNotificationsOpen(false);
                           navigate(
-                            ["INVENTORY", "ADMIN"].includes(user?.role) ? "/inventory" : "/catalog"
+                            ["INVENTORY", "ADMIN"].includes(user?.role) ? "/inventory" : "/products"
                           );
                         }}
                       >

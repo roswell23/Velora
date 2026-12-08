@@ -1094,6 +1094,46 @@ td.table-primary {
   color: #292c27;
   font-weight: 500;
 }
+.customer-profile-modal {
+  max-width: 560px;
+}
+.customer-profile-backdrop {
+  z-index: 1000;
+}
+.customer-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+  padding: 22px 0 4px;
+}
+.customer-profile-grid > div {
+  min-width: 0;
+}
+.customer-profile-grid dt {
+  margin-bottom: 5px;
+  color: #77786f;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.customer-profile-grid dd {
+  margin: 0;
+  color: #292c27;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.customer-profile-address {
+  grid-column: 1 / -1;
+}
+.customer-profile-actions {
+  grid-column: 1 / -1;
+}
+.customer-profile-message {
+  padding: 22px 0 4px;
+  color: #6f7068;
+  font-size: 14px;
+}
 .product-name-button {
   display: inline-flex;
   align-items: center;

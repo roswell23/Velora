@@ -20,7 +20,7 @@ export async function authenticate(req, res, next) {
   // Confirm user still exists and is active
   const user = await prisma.user.findUnique({
     where: { id: payload.id },
-    select: { id: true, email: true, role: true, isActive: true, tokenVersion: true },
+    select: { id: true, name: true, email: true, role: true, isActive: true, tokenVersion: true },
   });
 
   if (!user || !user.isActive) {
@@ -31,7 +31,7 @@ export async function authenticate(req, res, next) {
     return sendError(res, 401, "SESSION_REVOKED", "Session is no longer valid. Please log in again.");
   }
 
-  req.user = { id: user.id, email: user.email, role: user.role };
+  req.user = { id: user.id, name: user.name, email: user.email, role: user.role };
   next();
 }
 
@@ -53,11 +53,11 @@ export async function optionalAuthenticate(req, _res, next) {
   try {
     const user = await prisma.user.findUnique({
       where: { id: payload.id },
-      select: { id: true, email: true, role: true, isActive: true, tokenVersion: true },
+      select: { id: true, name: true, email: true, role: true, isActive: true, tokenVersion: true },
     });
 
     req.user = user?.isActive && payload.ver === user.tokenVersion
-      ? { id: user.id, email: user.email, role: user.role }
+      ? { id: user.id, name: user.name, email: user.email, role: user.role }
       : null;
     return next();
   } catch (err) {

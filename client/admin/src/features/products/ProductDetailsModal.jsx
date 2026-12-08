@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Package, X } from "lucide-react";
-import { api } from "../services/apiClient.js";
+import { api } from "../../services/apiClient.js";
 
 function productForm(product) {
   return {
@@ -18,7 +18,13 @@ function productForm(product) {
   };
 }
 
-export default function ProductDetailsModal({ product, canEdit = false, onClose, onUpdated }) {
+export default function ProductDetailsModal({
+  product,
+  canEdit = false,
+  showInventoryFields = true,
+  onClose,
+  onUpdated,
+}) {
   const [form, setForm] = useState(() => productForm(product || {}));
   const [categories, setCategories] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -179,17 +185,11 @@ export default function ProductDetailsModal({ product, canEdit = false, onClose,
                 <input name="unitPrice" type="number" min="0.01" step="0.01" value={form.unitPrice} onChange={updateField} required />
               </label>
             </div>
-            <div className="erp-modal-row">
-              <label>
-                <span>Current stock</span>
-                <input value={`${product.stock} bottles`} readOnly />
-                <small className="stockin-cost-note">Use Stock In or Adjust Stock to change inventory.</small>
-              </label>
-              <label>
-                <span>Reorder level</span>
-                <input name="reorderLevel" type="number" min="0" step="1" value={form.reorderLevel} onChange={updateField} required />
-              </label>
-            </div>
+            <label>
+              <span>Low-stock alert threshold</span>
+              <input name="reorderLevel" type="number" min="0" step="1" value={form.reorderLevel} onChange={updateField} required />
+              <small className="stockin-cost-note">Inventory uses this quantity to flag products for restocking.</small>
+            </label>
             <label className="product-active-field">
               <span>Storefront availability</span>
               <span className="product-active-control">
@@ -219,10 +219,15 @@ export default function ProductDetailsModal({ product, canEdit = false, onClose,
             <div className="product-detail-grid">
               <span>SKU</span><strong>{product.sku}</strong>
               <span>Availability</span><strong>{product.isActive ? "Active" : "Inactive"}</strong>
-              <span>Stock on hand</span><strong>{product.stock} bottles</strong>
-              <span>Reorder level</span><strong>{product.reorderLevel} bottles</strong>
+              {showInventoryFields && (
+                <>
+                  <span>Stock on hand</span><strong>{product.stock} bottles</strong>
+                  <span>Reorder level</span><strong>{product.reorderLevel} bottles</strong>
+                </>
+              )}
               <span>Selling price</span><strong>${Number(product.unitPrice).toFixed(2)}</strong>
             </div>
+            {product.description && <p className="product-detail-description">{product.description}</p>}
             <div className="erp-modal-actions">
               <button type="button" className="outline-button" onClick={onClose}>Close</button>
             </div>

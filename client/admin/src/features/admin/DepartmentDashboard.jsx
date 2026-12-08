@@ -11,20 +11,18 @@ import {
   MoreHorizontal,
   Package,
   PackagePlus,
-  Pencil,
   Plus,
   RefreshCw,
   Search,
   ShoppingBag,
   Sparkles,
-  Trash2,
   UserPlus,
   UsersRound,
   Wallet,
 } from "lucide-react";
-import CustomerModal from "../../components/CustomerModal.jsx";
-import CreateProductModal from "../../components/CreateProductModal.jsx";
-import ProductDetailsModal from "../../components/ProductDetailsModal.jsx";
+import CustomerModal from "../customers/CustomerModal.jsx";
+import CustomerDetailsModal from "../customers/CustomerDetailsModal.jsx";
+import ProductDetailsModal from "../products/ProductDetailsModal.jsx";
 import RecordPaymentModal from "../../components/RecordPaymentModal.jsx";
 import StaffModal from "../../components/StaffModal.jsx";
 import StockInModal from "../../components/StockInModal.jsx";
@@ -68,13 +66,6 @@ const DEPT_CONFIG = {
     eyebrow: "INVENTORY & WAREHOUSE",
     title: "Inventory & stock-in",
     description: "Add stock and monitor real-time warehouse levels and pending order demand.",
-    isLive: true,
-    icon: Package,
-  },
-  catalog: {
-    eyebrow: "SHARED PRODUCT CATALOG",
-    title: "Product catalog",
-    description: "Live view of active Vélora fragrances, pricing, and warehouse stock.",
     isLive: true,
     icon: Package,
   },
@@ -144,7 +135,7 @@ function downloadCsv(filename, headers, rows) {
   URL.revokeObjectURL(url);
 }
 
-export default function DepartmentDashboard({ department = "sales" }) {
+export default function DepartmentDashboard({ department = "sales", focus = "" }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -152,6 +143,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
   const page = DEPT_CONFIG[department] || DEPT_CONFIG.sales;
   const PageIcon = page.icon;
   const canManageProducts = user?.role === "ADMIN" || user?.role === "INVENTORY";
+  const canManageCustomers = user?.role === "ADMIN" || user?.role === "SALES";
 
   const [notice, setNotice] = useState("");
   const [errorBanner, setErrorBanner] = useState("");
@@ -164,8 +156,8 @@ export default function DepartmentDashboard({ department = "sales" }) {
   const [movements, setMovements] = useState([]);
   const [financeSummary, setFinanceSummary] = useState(null);
   const [paymentOrder, setPaymentOrder] = useState(null);
+  const [selectedCustomerId, setSelectedCustomerId] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [selectedProductMode, setSelectedProductMode] = useState("view");
 
   const [loadingData, setLoadingData] = useState(false);
   const [busyId, setBusyId] = useState(null);
@@ -174,11 +166,10 @@ export default function DepartmentDashboard({ department = "sales" }) {
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [walkInModalOpen, setWalkInModalOpen] = useState(false);
   const [stockInModalOpen, setStockInModalOpen] = useState(false);
-  const [createProductModalOpen, setCreateProductModalOpen] = useState(false);
   const [stockInProductId, setStockInProductId] = useState(null);
 
   const [adminTab, setAdminTab] = useState("staff");
-  const [salesTab, setSalesTab] = useState("orders");
+  const [salesTab, setSalesTab] = useState(focus === "customers" ? "customers" : "orders");
   const [inventoryTab, setInventoryTab] = useState("stock");
   const [tableFilter, setTableFilter] = useState("all");
   const [tableSearch, setTableSearch] = useState("");
@@ -189,7 +180,9 @@ export default function DepartmentDashboard({ department = "sales" }) {
     try {
       const promises = {
         products: api.get(
-          department === "inventory" ? "/products/manage?limit=100" : "/products?limit=100"
+          department === "inventory" && canManageProducts
+            ? "/products/manage?limit=100"
+            : "/products?limit=100"
         ),
       };
       if (department === "admin" && user?.role === "ADMIN") {
@@ -224,11 +217,12 @@ export default function DepartmentDashboard({ department = "sales" }) {
     } finally {
       setLoadingData(false);
     }
-  }, [department, user?.role]);
+  }, [canManageProducts, department, focus, user?.role]);
 
   useEffect(() => {
     setNotice("");
     setErrorBanner("");
+    if (focus === "customers") setSalesTab("customers");
     if (department === "inventory" && requestedFilter === "low-stock") {
       setInventoryTab("stock");
       setTableFilter("low");
@@ -241,12 +235,11 @@ export default function DepartmentDashboard({ department = "sales" }) {
     setCustomerModalOpen(false);
     setWalkInModalOpen(false);
     setStockInModalOpen(false);
-    setCreateProductModalOpen(false);
     setPaymentOrder(null);
+    setSelectedCustomerId(null);
     setSelectedProduct(null);
-    setSelectedProductMode("view");
     loadLiveData();
-  }, [department, loadLiveData]);
+  }, [department, focus, loadLiveData]);
 
   const lowStockCount = useMemo(
     () => products.filter((item) => item.isActive !== false && item.stock <= item.reorderLevel).length,
@@ -306,7 +299,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
       ];
     }
 
-    if (department === "inventory" || department === "catalog") {
+    if (department === "inventory") {
       return [
         {
           label: "Active products",
@@ -484,27 +477,6 @@ export default function DepartmentDashboard({ department = "sales" }) {
     setStockInModalOpen(true);
   }
 
-  async function handleDeleteProduct(product) {
-    if (
-      !window.confirm(
-        `Permanently delete ${product.name} from the database? This cannot be undone. Products with order or stock history cannot be deleted.`
-      )
-    ) {
-      return;
-    }
-    setBusyId(`product-${product.id}`);
-    setErrorBanner("");
-    try {
-      const response = await api.del(`/products/${product.id}`);
-      setProducts((current) => current.filter((item) => item.id !== product.id));
-      setNotice(`${response.data.name} was permanently deleted.`);
-    } catch (err) {
-      setErrorBanner(err.message || `Could not delete ${product.name}.`);
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   function handleExportCsv() {
     if (department === "admin" && adminTab === "staff") {
       downloadCsv(
@@ -546,7 +518,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
       setNotice(`Exported ${filteredCustomers.length} customers to CSV.`);
       return;
     }
-    if (department === "inventory" || department === "catalog") {
+    if (department === "inventory") {
       downloadCsv(
         "velora-inventory.csv",
         ["Product", "SKU", "Category", "Stock", "Reorder Level", "Unit Price"],
@@ -569,9 +541,15 @@ export default function DepartmentDashboard({ department = "sales" }) {
     <div className="dashboard-page">
       <div className="dashboard-heading">
         <div>
-          <p className="dashboard-eyebrow">{page.eyebrow}</p>
-          <h1>{page.title}</h1>
-          <p>{page.description}</p>
+          <p className="dashboard-eyebrow">
+            {focus === "customers" ? "CUSTOMER MANAGEMENT" : page.eyebrow}
+          </p>
+          <h1>
+            {focus === "customers" ? "Customers" : page.title}
+          </h1>
+          <p>
+            {focus === "customers" ? "Manage customer records separately from sales orders." : page.description}
+          </p>
         </div>
         <div className="heading-actions">
           <span className={`preview-badge ${page.isLive ? "is-live" : ""}`}>
@@ -603,7 +581,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
             </button>
           )}
 
-          {department === "sales" && (
+          {department === "sales" && canManageCustomers && (
             <>
               <button
                 className="outline-button"
@@ -613,36 +591,28 @@ export default function DepartmentDashboard({ department = "sales" }) {
                 <UserPlus size={15} aria-hidden="true" />
                 <span>Add customer</span>
               </button>
-              <button
-                className="primary-button"
-                type="button"
-                onClick={() => setWalkInModalOpen(true)}
-              >
-                <Plus size={15} aria-hidden="true" />
-                <span>New order</span>
-              </button>
+              {focus !== "customers" && (
+                <button
+                  className="primary-button"
+                  type="button"
+                  onClick={() => setWalkInModalOpen(true)}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  <span>New order</span>
+                </button>
+              )}
             </>
           )}
 
-          {department === "inventory" && (
-            <>
-              <button
-                className="outline-button"
-                type="button"
-                onClick={() => setCreateProductModalOpen(true)}
-              >
-                <Plus size={15} aria-hidden="true" />
-                <span>New product</span>
-              </button>
-              <button
-                className="primary-button"
-                type="button"
-                onClick={() => openRestockModal(null)}
-              >
-                <PackagePlus size={15} aria-hidden="true" />
-                <span>Add stock</span>
-              </button>
-            </>
+          {department === "inventory" && canManageProducts && (
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => openRestockModal(null)}
+            >
+              <PackagePlus size={15} aria-hidden="true" />
+              <span>Add stock</span>
+            </button>
           )}
         </div>
       </div>
@@ -698,8 +668,8 @@ export default function DepartmentDashboard({ department = "sales" }) {
                 ? "DIRECTORY & ACCESS"
                 : department === "sales"
                   ? "SALES & CUSTOMERS"
-                  : department === "inventory" || department === "catalog"
-                    ? "LIVE WAREHOUSE CATALOG"
+                  : department === "inventory"
+                    ? "WAREHOUSE STOCK & FULFILLMENT"
                     : "WORKSPACE"}
             </p>
             <h2>
@@ -713,13 +683,11 @@ export default function DepartmentDashboard({ department = "sales" }) {
                     : "Customer directory"
                   : department === "inventory"
                     ? inventoryTab === "stock"
-                      ? "Product catalog & stock watch"
+                      ? "Stock levels & reorder alerts"
                       : inventoryTab === "fulfill"
                         ? "Orders to fulfill"
                         : "Stock movement log"
-                    : department === "catalog"
-                      ? "Product catalog & stock watch"
-                      : "Payment reconciliation"}
+                    : "Payment reconciliation"}
             </h2>
             <p className="panel-subtitle">
               {department === "admin"
@@ -728,9 +696,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
                   ? "Online checkout orders and walk-in orders stay synced with inventory."
                   : department === "inventory"
                     ? "Restock changes sync immediately to the customer storefront."
-                    : department === "catalog"
-                      ? "Live stock levels and pricing from the shared database."
-                      : "Fulfilled, unpaid orders ready for payment collection."}
+                    : "Fulfilled, unpaid orders ready for payment collection."}
             </p>
           </div>
 
@@ -761,7 +727,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
               </div>
             )}
 
-            {department === "sales" && (
+            {department === "sales" && !focus && (
               <>
                 <div className="work-tabs" role="tablist" aria-label="Sales views">
                   <button
@@ -808,7 +774,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
               </>
             )}
 
-            {department === "inventory" && (
+            {department === "inventory" && !focus && (
               <div className="work-tabs" role="tablist" aria-label="Inventory views">
                 <button
                   type="button"
@@ -843,8 +809,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
               </div>
             )}
 
-            {((department === "inventory" && inventoryTab === "stock") ||
-              department === "catalog") && (
+            {department === "inventory" && inventoryTab === "stock" && (
               <div className="work-tabs" role="group" aria-label="Filter stock">
                 <button
                   type="button"
@@ -1099,10 +1064,17 @@ export default function DepartmentDashboard({ department = "sales" }) {
                   {filteredCustomers.map((c) => (
                     <tr key={c.id}>
                       <td className="table-primary">
-                        <span className="table-mark">
-                          <UsersRound size={14} />
-                        </span>
-                        {c.name}
+                        <button
+                          type="button"
+                          className="product-name-button"
+                          onClick={() => setSelectedCustomerId(c.id)}
+                          aria-label={`View profile for ${c.name}`}
+                        >
+                          <span className="table-mark">
+                            <UsersRound size={14} />
+                          </span>
+                          {c.name}
+                        </button>
                       </td>
                       <td>{c.phone}</td>
                       <td>{c.email || "—"}</td>
@@ -1205,7 +1177,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
               <p>Stock-ins and order fulfillments will appear in this audit log.</p>
             </div>
           )
-        ) : department === "inventory" || department === "catalog" ? (
+        ) : department === "inventory" ? (
           filteredProducts.length ? (
             <div className="table-scroll">
               <table>
@@ -1255,43 +1227,10 @@ export default function DepartmentDashboard({ department = "sales" }) {
                             <div className="product-actions-popover">
                               <button type="button" onClick={(event) => {
                                 event.currentTarget.closest("details").open = false;
-                                setSelectedProductMode("view");
                                 setSelectedProduct(item);
                               }}>
                                 <Search size={14} aria-hidden="true" /> View details
                               </button>
-                              {canManageProducts && (
-                                <>
-                                  <button type="button" onClick={(event) => {
-                                    event.currentTarget.closest("details").open = false;
-                                    setSelectedProductMode("edit");
-                                    setSelectedProduct(item);
-                                  }}>
-                                    <Pencil size={14} aria-hidden="true" /> Edit product
-                                  </button>
-                                  {item.isActive !== false ? (
-                                    <button
-                                      type="button"
-                                      className="product-delete-action"
-                                      disabled={busyId === `product-${item.id}`}
-                                      onClick={(event) => {
-                                        event.currentTarget.closest("details").open = false;
-                                        handleDeleteProduct(item);
-                                      }}
-                                    >
-                                      <Trash2 size={14} aria-hidden="true" /> Delete product
-                                    </button>
-                                  ) : (
-                                    <button type="button" onClick={(event) => {
-                                      event.currentTarget.closest("details").open = false;
-                                      setSelectedProductMode("edit");
-                                      setSelectedProduct(item);
-                                    }}>
-                                      <Plus size={14} aria-hidden="true" /> Restore product
-                                    </button>
-                                  )}
-                                </>
-                              )}
                               {department === "inventory" && item.isActive !== false && (
                                 <button type="button" onClick={(event) => {
                                   event.currentTarget.closest("details").open = false;
@@ -1385,7 +1324,7 @@ export default function DepartmentDashboard({ department = "sales" }) {
                 ? `Showing ${filteredOrders.length} of ${orders.length} orders`
                 : department === "sales"
                   ? `Showing ${filteredCustomers.length} of ${customers.length} customers`
-                  : department === "inventory" || department === "catalog"
+                  : department === "inventory"
                     ? `Showing ${filteredProducts.length} of ${products.length} products`
                     : department === "finance"
                       ? `${fulfilledUnpaidOrders.length} fulfilled orders awaiting payment`
@@ -1420,6 +1359,19 @@ export default function DepartmentDashboard({ department = "sales" }) {
           setNotice(`Added customer ${createdCustomer.name}.`);
         }}
       />
+      {selectedCustomerId !== null && (
+        <CustomerDetailsModal
+          customerId={selectedCustomerId}
+          canEdit={canManageCustomers}
+          onClose={() => setSelectedCustomerId(null)}
+          onUpdated={(updatedCustomer) => {
+            setCustomers((current) =>
+              current.map((customer) => (customer.id === updatedCustomer.id ? updatedCustomer : customer))
+            );
+            setNotice(`Updated customer profile for ${updatedCustomer.name}.`);
+          }}
+        />
+      )}
 
       <WalkInOrderModal
         open={department === "sales" && walkInModalOpen}
@@ -1446,31 +1398,11 @@ export default function DepartmentDashboard({ department = "sales" }) {
         }}
       />
 
-      <CreateProductModal
-        open={department === "inventory" && createProductModalOpen}
-        onClose={() => setCreateProductModalOpen(false)}
-        onCreated={(createdProduct) => {
-          setProducts((current) => [createdProduct, ...current]);
-          setTableFilter("all");
-          setTableSearch("");
-          setNotice(`Added ${createdProduct.name} (${createdProduct.sku}) to the shared catalog. It is now available on the customer storefront.`);
-          loadLiveData();
-        }}
-      />
-
       <ProductDetailsModal
         product={selectedProduct}
-        canEdit={canManageProducts && selectedProductMode === "edit"}
+        canEdit={false}
         onClose={() => {
           setSelectedProduct(null);
-          setSelectedProductMode("view");
-        }}
-        onUpdated={(updatedProduct) => {
-          setProducts((current) =>
-            current.map((product) => (product.id === updatedProduct.id ? updatedProduct : product))
-          );
-          setSelectedProduct(updatedProduct);
-          setNotice(`Updated product ${updatedProduct.name}.`);
         }}
       />
 

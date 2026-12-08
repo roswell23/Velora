@@ -120,7 +120,20 @@ List customers (both online registered and walk-in).
 
 ---
 
-## 5. `POST /api/customers`
+## 5. `GET /api/customers/:id`
+
+Retrieve the full customer profile, including contact details, address, account link, registration date, and order count.
+
+- **Role:** `SALES`, `ADMIN`, `INVENTORY`, `FINANCE`
+- **Path Parameter:** `id` (customer ID)
+
+### Response `200 OK`
+
+Returns the customer record with an `_count.orders` field. Returns `404 NOT_FOUND` when the customer does not exist.
+
+---
+
+## 6. `POST /api/customers`
 
 Create walk-in customer record.
 

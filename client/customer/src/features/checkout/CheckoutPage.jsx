@@ -124,6 +124,9 @@ export default function CheckoutPage() {
           <Link className="button button-dark" to="/">
             Return to the boutique <ArrowRight size={15} />
           </Link>
+          <Link className="checkout-back-link" to={`/orders/${order.id}`}>
+            View order details <ArrowRight size={14} />
+          </Link>
         </section>
       </main>
     );

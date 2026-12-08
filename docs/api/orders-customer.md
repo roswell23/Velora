@@ -16,7 +16,8 @@ Fetch current customer details.
     "name": "Jane Doe",
     "email": "jane@example.com",
     "phone": "+639171234567",
-    "address": "123 Elegance Ave, Makati City"
+    "address": "123 Elegance Ave, Makati City",
+    "createdAt": "2026-11-24T12:00:00.000Z"
   }
 }
 ```
@@ -41,7 +42,7 @@ Update customer profile.
 
 ### Response `200 OK`
 
-Returns updated customer profile.
+Returns updated customer profile. The account email remains read-only; name, phone, and delivery address can be changed.
 
 ---
 
@@ -101,7 +102,8 @@ Places an online order. Re-validates stock and calculates totals directly from d
 
 List orders placed by the authenticated customer.
 
-- **Role:** `CUSTOMER` (Filtered strictly by `customerId`)
+- **Role:** `CUSTOMER` (Filtered by the signed-in customer's ID and `source = ONLINE`)
+- **Query:** `page` and `limit` (maximum 100)
 
 ### Response `200 OK`
 
@@ -129,7 +131,7 @@ List orders placed by the authenticated customer.
 
 Customer order details and status tracker view.
 
-- **Role:** `CUSTOMER` (403 if order does not belong to customer)
+- **Role:** `CUSTOMER` (403 if the order does not belong to the signed-in customer or is not an online order)
 
 ### Response `200 OK`
 
