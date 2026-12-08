@@ -15,6 +15,8 @@ Screenshots are not yet available. Capture these views during the manual demo af
 
 ## 2. Cross-departmental data flow
 
+See the [spec-driven DFD](data-flow-diagram.md) for the Level 0 system context, Level 1 processes and data stores, spec traceability, and the two workflows below.
+
 ### Workflow 1 — Online order to payment
 
 ```text

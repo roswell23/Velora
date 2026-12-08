@@ -1124,7 +1124,16 @@ export default function DepartmentDashboard({ department = "sales", focus = "" }
                       <td>{order.source}</td>
                       <td>${Number(order.total).toFixed(2)}</td>
                       {user?.role === "ADMIN" && (
-                        <td>Fulfill this order from Sales → Orders.</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="table-action-button"
+                            disabled={busyId === order.id}
+                            onClick={() => handleFulfillOrder(order)}
+                          >
+                            {busyId === order.id ? "Fulfilling…" : "Fulfill"}
+                          </button>
+                        </td>
                       )}
                     </tr>
                   ))}

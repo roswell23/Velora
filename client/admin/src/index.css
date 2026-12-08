@@ -544,11 +544,9 @@ a {
 @keyframes dashboard-in {
   from {
     opacity: 0;
-    transform: translateY(5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 .dashboard-heading {
@@ -1429,10 +1427,11 @@ td.table-primary {
 .erp-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 60;
   padding: 20px;
   display: grid;
   place-items: center;
+  overflow-y: auto;
   background: rgba(24, 29, 23, 0.55);
 }
 .erp-modal {
@@ -1483,6 +1482,18 @@ td.table-primary {
   background: #fbfaf7;
   color: #242620;
   font-size: 13px;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.erp-modal-form input:focus,
+.erp-modal-form select:focus,
+.erp-modal-form textarea:focus {
+  outline: none;
+  border-color: #8d7950;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(141, 121, 80, 0.16);
 }
 .erp-modal-form textarea {
   min-height: 88px;
